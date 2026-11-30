@@ -182,10 +182,9 @@ end
 
 -- Houses, and whatever a solar site promised lights, that haven't been rolled.
 BuildingWatch.watch({
-    ledger = GardenLights.MOD_DATA,
-    isRolled = isRolledValue,
     wants = function(def)
-        return store()[BuildingWatch.key(def)] == GardenLights.PROMISED or def:isResidential()
+        local value = store()[BuildingWatch.key(def)]
+        return not isRolledValue(value) and (value == GardenLights.PROMISED or def:isResidential())
     end,
     roll = GardenLights.roll,
     reach = GardenLights.REACH,

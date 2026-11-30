@@ -298,11 +298,11 @@ end
 
 -- With the option at 0 no building is rolled, so turning it up later still finds them unrolled.
 BuildingWatch.watch({
-    ledger = RuralFinds.MOD_DATA,
     wants = function(def)
-        return SandboxVars.RenewableEnergy.SolarSites > 0 and #RuralFinds.findsFor(def) > 0
+        return SandboxVars.RenewableEnergy.SolarSites > 0 and store()[BuildingWatch.key(def)] == nil
+            and #RuralFinds.findsFor(def) > 0
     end,
-    roll = function(def) RuralFinds.roll(def) end,
+    roll = RuralFinds.roll,
 })
 
 -- Story clutter
