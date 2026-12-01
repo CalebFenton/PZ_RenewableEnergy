@@ -7,9 +7,8 @@
 --   loads again. One that is ready leaves the queue and runs. It leaves before it runs, so what it
 --   finds already done isn't kept.
 -- - Each chunk that loads offers its buildings, up to HIGHEST_LEVEL, to every watcher once; a
---   building the watcher's ledger doesn't hold as rolled and the watcher `wants` waits, with a
---   square of it in that chunk, until its surroundings are loaded, and is rolled then unless its
---   ledger took it meanwhile.
+--   building the watcher `wants` waits until its surroundings are loaded. The watcher owns its
+--   ledger, including a roll claimed while the building waited.
 -- - The queue lives only in memory. Whatever must outlive a quit, such as a building promised
 --   for certain, is the watcher's own saved ledger, which `wants` and the roll read.
 
@@ -113,26 +112,13 @@ local function runReady()
     end
 end
 
--- Each { ledger, isRolled, wants, roll, reach }.
 local watchers = {}
 
-local function rolledIn(watcher, def)
-    return watcher.isRolled(ModData.getOrCreate(watcher.ledger)[BuildingWatch.key(def)])
-end
-
-local function rolledAtAll(value)
-    return value ~= nil
-end
-
 --- Rolls, with `spec.roll(def)`, each building a loading chunk brings in that `spec.wants(def)`,
---- once its surroundings out to `spec.reach` (default REACH) are loaded. `spec.ledger` names the
---- global ModData the watcher saves its rolls in, by BuildingWatch.key; a building whose entry
---- there `spec.isRolled(value)` says was rolled (by default, any entry) is never offered.
+--- once its surroundings out to `spec.reach` (default REACH) are loaded. As for a direct roll,
+--- `roll` must leave a building alone if it has already been rolled.
 function BuildingWatch.watch(spec)
-    table.insert(watchers, {
-        ledger = spec.ledger, isRolled = spec.isRolled or rolledAtAll,
-        wants = spec.wants, roll = spec.roll, reach = spec.reach,
-    })
+    table.insert(watchers, spec)
 end
 
 local function onLoadChunk(chunk)
@@ -148,13 +134,11 @@ local function onLoadChunk(chunk)
                     seen[def] = true
                     local key = BuildingWatch.key(def)
                     for i, watcher in ipairs(watchers) do
-                        if not rolledIn(watcher, def) and watcher.wants(def) then
+                        if watcher.wants(def) then
                             BuildingWatch.waitFor(i .. "|" .. key, square:getX(), square:getY(), z, function()
                                 return BuildingWatch.surroundingsLoaded(def, watcher.reach)
                             end, function()
-                                if not rolledIn(watcher, def) then
-                                    watcher.roll(def)
-                                end
+                                watcher.roll(def)
                             end)
                         end
                     end

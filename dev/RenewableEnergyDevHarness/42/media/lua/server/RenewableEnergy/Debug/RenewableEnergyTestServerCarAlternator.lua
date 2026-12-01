@@ -50,7 +50,7 @@ handler("scrapWreck", function(player, args, defer)
     local square = vehicle:getSquare()
     local before = PZHarness.Fixtures.worldItems({ square })
     local action = ISRemoveBurntVehicle:new(player, vehicle)
-    action.item = instanceItem("Base.BlowTorch")
+    action:serverStart()
     local done = PZHarness.Rolls.with(defer, args.roll, action.complete, action)
     local alternators = 0
     for _, object in ipairs(PZHarness.Fixtures.newSince(before, PZHarness.Fixtures.worldItems({ square }))) do

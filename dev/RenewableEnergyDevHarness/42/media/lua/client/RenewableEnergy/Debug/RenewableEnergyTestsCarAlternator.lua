@@ -133,6 +133,8 @@ test("renewable_energy_gadgets_car_alternator_scrap", {
             for _, row in ipairs(scraps.rows) do
                 local wreck = T.placeVehicle(self, row.script)
                 if not wreck then return end
+                -- Vanilla checks the torch in the character's hand and consumes its fuel.
+                T.give(self, "torch", { { type = "Base.BlowTorch", equip = "primary" } })
                 T.onVehicle(self, wreck, "scrapWreck", { roll = row.roll }, scraps.skill .. " " .. row.what)
             end
         end
