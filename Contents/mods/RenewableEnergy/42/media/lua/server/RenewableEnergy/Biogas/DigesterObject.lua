@@ -478,12 +478,10 @@ function DigesterObject:upgrade(isoObject)
     if container then
         container:setCapacity(tonumber(isoObject:getProperties():get("ContainerCapacity")) or container:getCapacity())
     end
-    isoObject:transmitUpdatedSpriteToClients()
-    -- After the tile: a client's SpriteConfig checks its new script against the tile it shows.
+    Tiles.sendEntityTile(isoObject)
     -- Single player has no other copy, and there sendObjectChange loops back to this one
     -- (SinglePlayerServer).
     if isServer() then
-        isoObject:sendSyncEntity(nil)
         isoObject:sendObjectChange(IsoObjectChange.CONTAINERS)
     end
 end

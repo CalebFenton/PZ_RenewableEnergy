@@ -12,6 +12,7 @@ local Wind = require "RenewableEnergy/Wind"
 local Panel = require "RenewableEnergy/PowerBank/Panel"
 local Sources = require "RenewableEnergy/PowerBank/Sources"
 local Chance = require "cf_commonlib/Chance"
+local Tiles = require "cf_commonlib/Tiles"
 
 local WindSource = {}
 
@@ -180,12 +181,7 @@ function WindSource.fitBlades(isoObject, material, source)
     end
     setHours(isoObject, 0, source)
     if Wind.bladesOfObject(isoObject) == material or not Wind.setBladesTile(isoObject, material) then return end
-    isoObject:transmitUpdatedSpriteToClients()
-    -- After the tile, as DigesterObject:upgrade sends it: a client's SpriteConfig checks its new
-    -- script against the tile it shows. Single player has no other copy.
-    if isServer() then
-        isoObject:sendSyncEntity(nil)
-    end
+    Tiles.sendEntityTile(isoObject)
 end
 
 -- The blades of the charger `source` (a Wind.SPEC.blades material, nil for none): the record's,
