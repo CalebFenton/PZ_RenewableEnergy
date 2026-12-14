@@ -79,7 +79,7 @@ function StatusWindow:createChildren()
 end
 
 function StatusWindow:onSwitch()
-    Action.queue(self.playerNum, "bank", self.switchJob, self.object)
+    Action.queue(self.playerNum, BankJobs.feature, self.switchJob, self.object)
 end
 
 function StatusWindow:onRename()

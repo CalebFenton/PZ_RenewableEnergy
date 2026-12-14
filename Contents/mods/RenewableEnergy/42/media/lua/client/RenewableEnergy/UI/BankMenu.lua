@@ -25,13 +25,13 @@ end
 -- The bank job `job` with each of `items`, queued in order: each is refused or not on its own.
 local function queueEach(playerNum, job, bank, items)
     for _, item in ipairs(items) do
-        Action.queue(playerNum, "bank", job, bank, item)
+        Action.queue(playerNum, BankJobs.feature, job, bank, item)
     end
 end
 
 local function queueConnectAll(playerNum, bank, sources)
     for _, source in ipairs(sources) do
-        Action.queue(playerNum, "source", SourceJobs.CONNECT, source, bank)
+        Action.queue(playerNum, SourceJobs.feature, SourceJobs.CONNECT, source, bank)
     end
 end
 

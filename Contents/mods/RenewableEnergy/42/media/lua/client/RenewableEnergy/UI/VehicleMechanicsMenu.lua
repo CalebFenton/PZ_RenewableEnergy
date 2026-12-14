@@ -55,7 +55,7 @@ function VehicleMechanicsMenu.queue(character, vehicle, item)
         end
         ISTimedActionQueue.add(ISOpenVehicleDoor:new(character, vehicle, hood))
     end
-    ISTimedActionQueue.add(Action:new(character, "vehicle", jobOf(item ~= nil), vehicle, item))
+    ISTimedActionQueue.add(Action:new(character, VehicleJobs.feature, jobOf(item ~= nil), vehicle, item))
     if hood then
         ISTimedActionQueue.add(ISCloseVehicleDoor:new(character, vehicle, hood))
     end

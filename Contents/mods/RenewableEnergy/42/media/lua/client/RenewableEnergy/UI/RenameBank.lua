@@ -9,7 +9,7 @@ local RenameBank = {}
 
 local function onNameEntered(target, button, playerNum, bank)
     if button.internal == "OK" then
-        Action.queue(playerNum, "bank", BankJobs.RENAME, bank, button.parent.entry:getText())
+        Action.queue(playerNum, BankJobs.feature, BankJobs.RENAME, bank, button.parent.entry:getText())
     end
 end
 

@@ -50,12 +50,12 @@ end
 --- Walks to the box, takes the cutters in hand and cuts the padlock off, as vanilla's part jobs
 --- walk to the part's area and equip their tools (ISVehiclePartMenu).
 function BatteryBoxLid.cutPadlock(character, lid, cutters)
-    Action.queue(character:getPlayerNum(), "vehicle", VehicleJobs.CUT_PADLOCK, lid:getVehicle(), cutters)
+    Action.queue(character:getPlayerNum(), VehicleJobs.feature, VehicleJobs.CUT_PADLOCK, lid:getVehicle(), cutters)
 end
 
 --- Walks to the box and flips the lamps' switch inside it to `on`.
 function BatteryBoxLid.flipSwitch(character, vehicle, on)
-    Action.queue(character:getPlayerNum(), "vehicle", on and VehicleJobs.BOARD_ON or VehicleJobs.BOARD_OFF, vehicle)
+    Action.queue(character:getPlayerNum(), VehicleJobs.feature, on and VehicleJobs.BOARD_ON or VehicleJobs.BOARD_OFF, vehicle)
 end
 
 -- Adds the switch's slice for a character standing at an arrow board's battery box: Switch Lamps
