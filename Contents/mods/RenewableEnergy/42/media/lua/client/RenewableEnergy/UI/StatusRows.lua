@@ -312,23 +312,17 @@ local SOURCE_NAMES = {
     treadmill = "IGUI_RenewableEnergy_Treadmill",
 }
 
--- Why a source makes less than it could (Bank status `reason`), and whether the player can do
--- something about it.
-local REASONS = {
-    night = { key = "IGUI_RenewableEnergy_ReasonNight" },
-    cloud = { key = "IGUI_RenewableEnergy_ReasonCloud" },
-    angle = { key = "IGUI_RenewableEnergy_ReasonAngle" },
-    snow = { key = "IGUI_RenewableEnergy_ReasonSnow", fixable = true },
-    cracked = { key = "IGUI_RenewableEnergy_ReasonCracked", fixable = true },
-    noController = { key = "IGUI_RenewableEnergy_ReasonNoController", fixable = true },
-    braked = { key = "IGUI_RenewableEnergy_ReasonBraked", fixable = true },
-    broken = { key = "IGUI_RenewableEnergy_ReasonBroken", fixable = true },
-    gale = { key = "IGUI_RenewableEnergy_ReasonGale", fixable = true },
-    calm = { key = "IGUI_RenewableEnergy_ReasonCalm" },
-    furled = { key = "IGUI_RenewableEnergy_ReasonFurled" },
-    sheltered = { key = "IGUI_RenewableEnergy_ReasonSheltered", fixable = true },
-    crowded = { key = "IGUI_RenewableEnergy_ReasonCrowded", fixable = true },
-    idle = { key = "IGUI_RenewableEnergy_ReasonIdle" },
+-- Why a source makes less than it could (Bank status `reason`), for the reasons the player can do
+-- something about; the rest (night, cloud, calm and such) get no row of their own.
+local FIXABLE_REASONS = {
+    snow = "IGUI_RenewableEnergy_ReasonSnow",
+    cracked = "IGUI_RenewableEnergy_ReasonCracked",
+    noController = "IGUI_RenewableEnergy_ReasonNoController",
+    braked = "IGUI_RenewableEnergy_ReasonBraked",
+    broken = "IGUI_RenewableEnergy_ReasonBroken",
+    gale = "IGUI_RenewableEnergy_ReasonGale",
+    sheltered = "IGUI_RenewableEnergy_ReasonSheltered",
+    crowded = "IGUI_RenewableEnergy_ReasonCrowded",
 }
 
 local function sourceName(source)
@@ -352,10 +346,10 @@ local OUTPUTS = {
 }
 
 -- "45 W, 64% sun, snow", "0 W, 25 km/h, braked" or "0 W, broken" for a source of the bank
--- `status` with its `reason` (REASONS).
-local function sourceValue(source, status, reason)
+-- `status` with the translation key of its reason.
+local function sourceValue(source, status, reasonKey)
     local value = OUTPUTS[Sources.familyOf(source.kind)](source, status)
-    return getText("IGUI_RenewableEnergy_SourceOutputReason", value, getText(reason.key))
+    return getText("IGUI_RenewableEnergy_SourceOutputReason", value, getText(reasonKey))
 end
 
 -- "100 W" for a kind's sources, with "blades 40% left" for the most worn blades among them that
@@ -384,9 +378,9 @@ local function sourceRows(rows, status, bankPosition)
         table.insert(rows, { label = counted(group.name, #group.entries), value = groupValue(group.entries),
             sources = group.entries })
         for _, source in ipairs(group.entries) do
-            local reason = REASONS[source.reason]
-            if reason and reason.fixable then
-                table.insert(rows, { label = sourceLabel(source, bankPosition), value = sourceValue(source, status, reason),
+            local reasonKey = FIXABLE_REASONS[source.reason]
+            if reasonKey then
+                table.insert(rows, { label = sourceLabel(source, bankPosition), value = sourceValue(source, status, reasonKey),
                     color = "bad", sources = { source } })
             end
         end
