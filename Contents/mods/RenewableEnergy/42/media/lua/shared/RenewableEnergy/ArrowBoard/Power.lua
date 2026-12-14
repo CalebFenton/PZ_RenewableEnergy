@@ -39,8 +39,8 @@ local CUT_OFF_KEY = "RenewableEnergy_cutOff"
 local CYCLE_DAY_KEY, CYCLE_HIGH_KEY = "RenewableEnergy_cycleDay", "RenewableEnergy_cycleHigh"
 local LAMPS_DAY, LAMPS_NIGHT = "day", "night"
 
--- The lamps' amber, halved, since the native lighting doubles a lamp's colour (SolarGardenLight).
-local GROUND_LIGHT = { r = 0.5, g = 0.35, b = 0.08 }
+-- The lamps' amber on the ground.
+local GROUND_LIGHT = { r = 1, g = 0.7, b = 0.16 }
 
 local function boxOf(vehicle)
     return vehicle:getPartById(ArrowBoard.BATTERY_BOX)

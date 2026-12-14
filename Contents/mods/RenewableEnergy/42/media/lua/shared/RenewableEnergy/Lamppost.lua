@@ -14,10 +14,13 @@ function Lamppost.clear(lamp)
     end
 end
 
---- Lights `lamp` at x, y, z in r, g, b over `radius` squares: kept as it is when it is already
---- there, recoloured in place when only the colour changed, made anew when it moved or the cell
---- dropped it, as it drops the lamps of a chunk that unloads.
+--- Lights `lamp` at x, y, z so it shines r, g, b over `radius` squares: kept as it is when it is
+--- already there, recoloured in place when only the colour changed, made anew when it moved or the
+--- cell dropped it, as it drops the lamps of a chunk that unloads.
 function Lamppost.show(lamp, x, y, z, r, g, b, radius)
+    -- The native lighting doubles a lamp's colour and clips it at 1 (LightingJNI.checkLights), so
+    -- given the colour itself a lamp washes out toward white: a warm white would shine pure white.
+    r, g, b = r / 2, g / 2, b / 2
     local cell, source = getCell(), lamp.source
     -- Whether the cell still holds this very source: getLightSourceAt answers the first at the
     -- place, which can be one removed by object that the next lighting pass has yet to drop.

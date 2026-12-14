@@ -131,15 +131,13 @@ Jobs.define(SolarGardenLight, {
 
 -- Drawing side
 
--- The colour the lamp of `bulb` is given. The native lighting doubles a lamp's colour and clips
--- it at 1 (LightingJNI.checkLights), so given its bulb's own colour a lamp washes out toward
--- white: the warm plain bulb would shine pure white. It gets half of it instead.
+-- The colour the lamp of `bulb` shines.
 local function lampColor(bulb)
     if bulb == SolarGardenLight.PLAIN_BULB then
-        return LAMP_COLOR.r / 2, LAMP_COLOR.g / 2, LAMP_COLOR.b / 2
+        return LAMP_COLOR.r, LAMP_COLOR.g, LAMP_COLOR.b
     end
     local script = getScriptManager():FindItem(bulb)
-    return script:getColorRed() / 2, script:getColorGreen() / 2, script:getColorBlue() / 2
+    return script:getColorRed(), script:getColorGreen(), script:getColorBlue()
 end
 
 local function removeLamp(key)
@@ -191,7 +189,7 @@ end
 -- The lights this side has seen: the authority runs them, the drawing side lights them. A light
 -- that goes takes its lamp with it.
 local lights = PlaceTracker.new({
-    sprites = { Sprites.gardenLight.off, Sprites.gardenLight.lit },
+    sprites = Sprites.namesOf("gardenLight"),
     matches = SolarGardenLight.isLight,
     onFound = SolarGardenLight.syncLamp,
     onLost = function(x, y, z)
