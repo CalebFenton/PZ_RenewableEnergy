@@ -42,6 +42,8 @@ GasKit.CAP_W = 3000
 GasKit.M3_PER_LITRE = 1.6
 -- Litres a vanilla generator's tank holds (IsoGenerator.getMaxFuel, a constant there).
 GasKit.TANK_LITRES = 10
+-- Biogas in a full propane tank (Digester.TANK): what a generator's full tank runs on.
+GasKit.M3_PER_TANK = GasKit.TANK_LITRES * GasKit.M3_PER_LITRE
 -- Litres an hour vanilla bills an idling generator before the GeneratorFuelConsumption option
 -- (IsoGenerator's GeneratorBasePowerConsumption; only a generator's getBasePowerConsumption gives
 -- it). A fire kept going with no generator to feed, a lit gasifier's or a gas heater's, burns it.

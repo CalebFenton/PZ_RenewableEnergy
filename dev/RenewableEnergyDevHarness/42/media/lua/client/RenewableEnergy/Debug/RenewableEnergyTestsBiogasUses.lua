@@ -151,8 +151,8 @@ test("renewable_energy_biogas_pump_fills_tank_to_limit", {
         end)
         T.waitForGas(self, handle, self.gas)
         -- Room for half the gas under the pump's limit, so it stops there with gas left.
-        self.pumped = math.min(self.gas, Digester.PUMP_FILL * Digester.M3_PER_TANK) / 2
-        T.give(self, "tools", { { type = Digester.PUMP }, { type = Digester.TANK, uses = Digester.PUMP_FILL - self.pumped / Digester.M3_PER_TANK } })
+        self.pumped = math.min(self.gas, Digester.PUMP_FILL * GasKit.M3_PER_TANK) / 2
+        T.give(self, "tools", { { type = Digester.PUMP }, { type = Digester.TANK, uses = Digester.PUMP_FILL - self.pumped / GasKit.M3_PER_TANK } })
         T.actionJob(self, "digester", handle, DigesterJobs.FILL_PUMP, function() return self.items.tools[2] end)
         T.batch(function()
             T.readRecord(self, handle, "after")
@@ -189,7 +189,7 @@ test("renewable_energy_biogas_compressor_fills_past_pump_with_scrubber", {
         if not handle then return end
         -- Less than the dome, the charge, the wool or the tank's room above the pump's share holds.
         self.gas = math.min(Digester.HOLDERS.dome.capacity, Digester.SCRUB_M3.lime, Digester.WOOL_M3,
-            (1 - Digester.PUMP_FILL) * Digester.M3_PER_TANK) / 2
+            (1 - Digester.PUMP_FILL) * GasKit.M3_PER_TANK) / 2
         T.setRecord(self, handle, Fixtures.matureDigester("dome", { gas = self.gas }))
         T.give(self, "fill", { { type = Digester.TANK, uses = Digester.PUMP_FILL } })
         T.waitForGas(self, handle, self.gas)
@@ -266,7 +266,7 @@ test("renewable_energy_biogas_compressor_fills_past_pump_with_scrubber", {
             "the dome doesn't show its charged scrubber")
         local tank = T.carriedFirst(self, Digester.TANK)
         if T.expect(tank ~= nil, "the tank is gone") then
-            T.expectNear("tank after compressing " .. self.gas .. " m³", tank.uses, Digester.PUMP_FILL + self.gas / Digester.M3_PER_TANK, 0.002)
+            T.expectNear("tank after compressing " .. self.gas .. " m³", tank.uses, Digester.PUMP_FILL + self.gas / GasKit.M3_PER_TANK, 0.002)
         end
         local bucket = T.carriedFirst(self, "Base.Bucket")
         T.expectNear("tainted water left after charging the scrubber", bucket and bucket.litres, 0, 0.01)
@@ -295,7 +295,7 @@ test("renewable_energy_biogas_pump_fills_torch", {
         end
         T.give(self, "tools", { { type = Digester.PUMP }, { type = Digester.TORCH, uses = 0 } })
         self.refusals = {}
-        local halfUse = Digester.M3_PER_TANK * Digester.FILL_SHARES[Digester.TORCH] * instanceItem(Digester.TORCH):getUseDelta() / 2
+        local halfUse = GasKit.M3_PER_TANK * Digester.FILL_SHARES[Digester.TORCH] * instanceItem(Digester.TORCH):getUseDelta() / 2
         for _, case in ipairs({ { "empty", 0 }, { "halfUse", halfUse } }) do
             holding(case[2])
             T.step(function()
@@ -318,7 +318,7 @@ test("renewable_energy_biogas_pump_fills_torch", {
         local delta = getScriptManager():FindItem(Digester.TORCH):getUseDelta()
         T.expect(torch.uses <= Digester.PUMP_FILL + 0.001 and torch.uses > Digester.PUMP_FILL - delta,
             "the pump filled the torch to " .. torch.uses .. ", not the last use up to its share")
-        local m3 = torch.uses * Digester.FILL_SHARES[Digester.TORCH] * Digester.M3_PER_TANK
+        local m3 = torch.uses * Digester.FILL_SHARES[Digester.TORCH] * GasKit.M3_PER_TANK
         T.expectNear("gas the torch took", self.gas - self.reads.after.gas, m3, 0.005)
     end,
 })

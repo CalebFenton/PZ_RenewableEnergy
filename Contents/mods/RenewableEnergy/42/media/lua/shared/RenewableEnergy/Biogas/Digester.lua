@@ -70,10 +70,8 @@ Digester.LEAK_HOURS = 2
 -- (ISGetCompost).
 Digester.SLUDGE_PER_BAG = 10
 
--- Propane tanks. A full tank holds the biogas for a generator's full tank (IsoGenerator's
--- MaximumGeneratorFuel) at GasKit.M3_PER_LITRE.
+-- Propane tanks; a full one holds GasKit.M3_PER_TANK.
 Digester.TANK = "Base.PropaneTank"
-Digester.M3_PER_TANK = 16
 -- A lantern's propane bottle holds this share of a full tank: a one-pound bottle off a twenty.
 Digester.BOTTLE = "Base.Propane_Refill"
 Digester.BOTTLE_SHARE = 0.05

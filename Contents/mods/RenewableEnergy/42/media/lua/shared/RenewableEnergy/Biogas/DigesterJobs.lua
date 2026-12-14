@@ -2,6 +2,7 @@
 -- (cf_commonlib's Jobs). DigesterSystem does them.
 
 local Digester = require "RenewableEnergy/Biogas/Digester"
+local GasKit = require "RenewableEnergy/GasLine/GasKit"
 local Gasifier = require "RenewableEnergy/WoodGas/Gasifier"
 local Sprites = require "RenewableEnergy/Sprites"
 local Specs = require "RenewableEnergy/Specs"
@@ -133,7 +134,7 @@ end
 --- and for a fill that takes scrubbed gas, that beyond it. Returns the unscrubbed and the scrubbed
 --- uses, and the m³ in a use.
 function DigesterJobs.fillUses(fill, summary, vessel)
-    local perUse = Digester.M3_PER_TANK * Digester.FILL_SHARES[vessel:getFullType()] * vessel:getUseDelta()
+    local perUse = GasKit.M3_PER_TANK * Digester.FILL_SHARES[vessel:getFullType()] * vessel:getUseDelta()
     local filled, pumped = vessel:getCurrentUses(), Items.usesAt(vessel, Digester.PUMP_FILL)
     local gasUses = math.floor(summary.gas / perUse)
     local plain = math.min(gasUses, math.max(0, pumped - filled))

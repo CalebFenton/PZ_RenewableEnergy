@@ -36,9 +36,8 @@ local SMELLS = { "IGUI_RenewableEnergy_SmellNone", "IGUI_RenewableEnergy_SmellFa
     "IGUI_RenewableEnergy_SmellVile" }
 
 -- Gas with the share of a generator tank it runs, so a player can judge m³ against petrol.
-local TANK_M3 = GasKit.TANK_LITRES * GasKit.M3_PER_LITRE
 local function gasText(m3, shown)
-    return getText("IGUI_RenewableEnergy_GasTankShare", shown or Format.cubicMetres(m3), math.floor(m3 / TANK_M3 * 100 + 0.5))
+    return getText("IGUI_RenewableEnergy_GasTankShare", shown or Format.cubicMetres(m3), math.floor(m3 / GasKit.M3_PER_TANK * 100 + 0.5))
 end
 
 local function smellText(score)
