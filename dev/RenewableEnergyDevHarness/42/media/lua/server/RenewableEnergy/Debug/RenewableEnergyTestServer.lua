@@ -122,8 +122,7 @@ handler("placeGenerator", function(player, args, defer)
     return {}
 end)
 
--- The wooden wall a player builds, west and north faces.
-local WALL_W, WALL_N = "walls_exterior_wooden_01_24", "walls_exterior_wooden_01_25"
+local WALL_W, WALL_N = ModFixtures.WOODEN_WALL.west, ModFixtures.WOODEN_WALL.north
 
 -- RenewableEnergyTest.playerRoom's handlers, for the `args.size` by `args.size` squares from x, y
 -- on level z: a floor laid over each of them on the level above that has none, the roof, then

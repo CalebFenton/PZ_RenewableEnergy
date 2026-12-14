@@ -6,6 +6,7 @@ local Sources = require "RenewableEnergy/PowerBank/Sources"
 local Specs = require "RenewableEnergy/Specs"
 local Sprites = require "RenewableEnergy/Sprites"
 local Wind = require "RenewableEnergy/Wind"
+local Fixtures = require "RenewableEnergy/Debug/RenewableEnergyFixtures"
 
 -- Wind chargers (Wind.lua, PowerBank/WindSource.lua, client Wind/*): a bank source on the game's
 -- wind, with its power curve, brake, storm breakage, blades and model.
@@ -115,7 +116,7 @@ test("renewable_energy_wind_scoop_cut_in_and_brake", {
 -- beside it costs less than that, walls filling the squares out to 5 more, as WindSource's
 -- weights, nearer squares counting for more, make them. Each pass loses 70% of the shelter it
 -- reads (Wind.SPEC.shelterLoss); in the open the scoop makes 150 W at its rated 45 km/h.
-local WALL = "walls_exterior_wooden_01_24"
+local WALL = Fixtures.WOODEN_WALL.west
 local LOW_WALL = "walls_exterior_house_low_01_1"
 local TALL_FENCE = "fencing_01_8"
 

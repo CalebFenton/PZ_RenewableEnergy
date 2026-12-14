@@ -6,6 +6,11 @@ local Digester = require "RenewableEnergy/Biogas/Digester"
 
 local Fixtures = {}
 
+-- Vanilla walls the tests and the shots put up, by the edge of its square each stands on: brick,
+-- and the wooden wall a player builds.
+Fixtures.BRICK_WALL = { north = "walls_exterior_house_01_1", west = "walls_exterior_house_01_0" }
+Fixtures.WOODEN_WALL = { north = "walls_exterior_wooden_01_25", west = "walls_exterior_wooden_01_24" }
+
 --- Saved fields of a started, mature digester of tier `tier`, past its startup and settled down,
 --- holding its tier's potential cap, with `fields`' fields over them.
 function Fixtures.matureDigester(tier, fields)

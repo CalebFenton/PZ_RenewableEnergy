@@ -1,5 +1,6 @@
 require "RenewableEnergy/Debug/RenewableEnergyTestLibWorld"
 local Sprites = require "RenewableEnergy/Sprites"
+local Fixtures = require "RenewableEnergy/Debug/RenewableEnergyFixtures"
 
 -- World spawns (WorldSpawns.lua, Distributions.lua): banks, crates and cracked modules the world
 -- places and stocks on the authority (RenewableEnergyTestServerSpawns.lua). Arrow boards are in
@@ -73,8 +74,7 @@ test("renewable_energy_world_bank_spawns_stocked", {
     end,
 })
 
--- Vanilla brick walls: one on a square's north edge, one on its west edge.
-local WALL_NORTH, WALL_WEST = "walls_exterior_house_01_1", "walls_exterior_house_01_0"
+local WALL_NORTH, WALL_WEST = Fixtures.BRICK_WALL.north, Fixtures.BRICK_WALL.west
 -- Where a test wall goes for a bank square, and the facing that puts the bank's back to it: the
 -- wall tile, and the square it stands on as a step from the bank's.
 local BACKS = {

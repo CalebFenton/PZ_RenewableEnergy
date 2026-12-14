@@ -11,6 +11,7 @@ local Capture = require "PZHarness/Capture"
 local ArrowBoard = require "RenewableEnergy/ArrowBoard/Trailer"
 local Specs = require "RenewableEnergy/Specs"
 local VehicleBattery = require "RenewableEnergy/Gadgets/VehicleBattery"
+local Fixtures = require "RenewableEnergy/Debug/RenewableEnergyFixtures"
 
 local Art = {}
 
@@ -19,9 +20,7 @@ local NOON = 12
 local SCALE_ITEM = "Base.CarBattery1"
 local ITEMS_PER_ROW = 10
 
--- Vanilla brick walls: one on a square's north edge, one on its west edge.
-local WALL_NORTH = "walls_exterior_house_01_1"
-local WALL_WEST = "walls_exterior_house_01_0"
+local WALL_NORTH, WALL_WEST = Fixtures.BRICK_WALL.north, Fixtures.BRICK_WALL.west
 
 -- The lot, in squares east and south of its north-west corner. Each tile entry is a sprite and
 -- the overlays drawn on it.
