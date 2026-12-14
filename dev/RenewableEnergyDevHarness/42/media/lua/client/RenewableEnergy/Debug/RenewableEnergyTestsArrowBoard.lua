@@ -1,6 +1,7 @@
 require "RenewableEnergy/Debug/RenewableEnergyTestLibWorld"
 require "RenewableEnergy/Debug/RenewableEnergyTestLibArrowBoard"
 require "RenewableEnergy/Debug/RenewableEnergyTestLibCraft"
+local Kinds = require "RenewableEnergy/Debug/RenewableEnergyTestKinds"
 local ModuleRepair = require "RenewableEnergy/PowerBank/ModuleRepair"
 local Items = require "cf_commonlib/Items"
 local ArrowBoard = require "RenewableEnergy/ArrowBoard/Power"
@@ -29,8 +30,8 @@ end
 -- first weathered, the second weathered or cracked. Returns both conditions.
 local function expectStockConditions(state, ranges, what)
     local left, right = panelCondition(state, LEFT), panelCondition(state, RIGHT)
-    expect(left and T.inRange(left, ranges.weathered), what .. "'s left panel's module is at " .. tostring(left))
-    expect(right and (T.inRange(right, ranges.weathered) or T.inRange(right, ranges.cracked)),
+    expect(left and Kinds.inRange(left, ranges.weathered), what .. "'s left panel's module is at " .. tostring(left))
+    expect(right and (Kinds.inRange(right, ranges.weathered) or Kinds.inRange(right, ranges.cracked)),
         what .. "'s right panel's module is at " .. tostring(right))
     return left, right
 end
@@ -78,7 +79,7 @@ test("renewable_energy_world_arrow_board_spawns_stocked", {
             if item.charge then
                 batteries = batteries + 1
                 table.insert(charges, item.charge)
-                expect(T.inRange(item.condition, worn), "a battery in the box is at " .. item.condition .. "%")
+                expect(Kinds.inRange(item.condition, worn), "a battery in the box is at " .. item.condition .. "%")
             end
         end
         expect(batteries >= stock.batteries.min and batteries <= stock.batteries.max,
@@ -185,7 +186,7 @@ test("renewable_energy_world_arrow_board_comes_back_from_a_chunk_reload", {
             end, "this client's copy of the trailer back with its chunk")
             T.waitForVehicleCopy(self, trailer, backAsSaved, "this client's copy of the trailer back lit and padlocked")
             waitForPanelsCopy(self, trailer)
-            T.step(function() self.copy = T.copyState(trailer) end)
+            T.step(function() self.copy = Kinds.vehicleState(trailer.vehicle) end)
             local seen = {}
             T.waitFor(self, function()
                 seen[trailer.vehicle:getWindowLightsOn()] = true
@@ -601,10 +602,10 @@ test("renewable_energy_world_arrow_board_stock_rolls", {
         local panels = self.reads.panels
         local under, at = panels.stocked[1], panels.stocked[2]
         for label, stocked in pairs({ ["just under the chance"] = under, ["at the chance"] = at }) do
-            expect(T.inRange(stocked[LEFT], panels.weathered), "on a roll " .. label .. " the left module is at " .. tostring(stocked[LEFT]))
+            expect(Kinds.inRange(stocked[LEFT], panels.weathered), "on a roll " .. label .. " the left module is at " .. tostring(stocked[LEFT]))
         end
-        expect(T.inRange(under[RIGHT], panels.cracked), "on a roll just under the chance the right module is at " .. tostring(under[RIGHT]))
-        expect(T.inRange(at[RIGHT], panels.weathered), "on a roll at the chance the right module is at " .. tostring(at[RIGHT]))
+        expect(Kinds.inRange(under[RIGHT], panels.cracked), "on a roll just under the chance the right module is at " .. tostring(under[RIGHT]))
+        expect(Kinds.inRange(at[RIGHT], panels.weathered), "on a roll at the chance the right module is at " .. tostring(at[RIGHT]))
         local controllers = self.reads.controllers.controllers
         for i, trial in ipairs(CONTROLLER_TRIALS) do
             local wanted = trial.roll == "under" and 1 or 0

@@ -1,4 +1,5 @@
 require "RenewableEnergy/Debug/RenewableEnergyTestLibWorld"
+local Kinds = require "RenewableEnergy/Debug/RenewableEnergyTestKinds"
 local SolarGardenLight = require "RenewableEnergy/Gadgets/SolarGardenLight"
 
 -- Garden lights the world puts around houses (World/GardenLights.lua), rolled on the authority
@@ -43,7 +44,7 @@ test("renewable_energy_world_garden_lights_rolled_once_per_house", {
         end
         expectNear("the " .. hit.neighbourhood .. " house's chance of lights with the option at " .. OPTION, hit.chance,
             hit.neighbourhoodChance * OPTION / 100, 1e-9)
-        expect(T.inRange(hit.first, hit.count), "a roll under the chance gave the house " .. hit.first .. " lights")
+        expect(Kinds.inRange(hit.first, hit.count), "a roll under the chance gave the house " .. hit.first .. " lights")
         expect(hit.rolled, "the house's roll was not kept")
         expectEqual("lights rolling the house again gave", hit.second, 0)
         expectEqual("lights standing around the house", #hit.lights, hit.first)

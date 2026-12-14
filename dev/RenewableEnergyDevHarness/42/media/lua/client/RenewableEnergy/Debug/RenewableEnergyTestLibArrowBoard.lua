@@ -20,20 +20,10 @@ function T.awaitVehicleState(self, vehicle, done, label)
     T.step(function() vehicle.state = self.reads[label].state end)
 end
 
---- This side's state of its copy of the vehicle, as the server reads its own (Kinds.vehicleState).
-function T.copyState(vehicle)
-    return Kinds.vehicleState(vehicle.vehicle)
-end
-
---- How this game draws the lid of its copy of the trailer (Kinds.lidPose).
-function T.lidPose(vehicle)
-    return Kinds.lidPose(vehicle.vehicle)
-end
-
 --- Queues a wait until this side's copy of the vehicle matches `matches(state)`; fails the test
 --- as missing `what` if it never does.
 function T.waitForVehicleCopy(self, vehicle, matches, what)
-    T.waitFor(self, function() return vehicle.vehicle ~= nil and matches(T.copyState(vehicle)) end, what)
+    T.waitFor(self, function() return vehicle.vehicle ~= nil and matches(Kinds.vehicleState(vehicle.vehicle)) end, what)
 end
 
 -- The squares an arrow board takes north and south of its centre.

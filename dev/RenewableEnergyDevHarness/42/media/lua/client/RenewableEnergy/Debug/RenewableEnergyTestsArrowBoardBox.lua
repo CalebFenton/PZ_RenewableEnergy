@@ -1,4 +1,5 @@
 require "RenewableEnergy/Debug/RenewableEnergyTestLibArrowBoard"
+local Kinds = require "RenewableEnergy/Debug/RenewableEnergyTestKinds"
 local ArrowBoard = require "RenewableEnergy/ArrowBoard/Trailer"
 local BatteryBoxLid = require "RenewableEnergy/UI/BatteryBoxLid"
 
@@ -12,7 +13,7 @@ local test, expect, expectEqual, player = T.test, T.expect, T.expectEqual, T.pla
 local spawnTrailer, boxItems, standIn = T.spawnTrailer, T.boxItems, T.standIn
 local LID, BOX = ArrowBoard.LID, ArrowBoard.BATTERY_BOX
 
--- Whether this game draws the trailer's lid held still, open or shut, as T.lidPose reads it.
+-- Whether this game draws the trailer's lid held still, open or shut, as Kinds.lidPose reads it.
 local function lidHeld(pose, open)
     return pose ~= nil and pose.clip ~= nil and not pose.playing and pose.open == (open and 1 or 0)
 end
@@ -38,7 +39,7 @@ test("renewable_energy_world_arrow_board_lid_swings", {
         T.onVehicle(self, trailer, "setTrailer", { lidOpen = false, lidLocked = false })
         T.waitFor(self, function()
             local door = trailer.vehicle:getPartById(LID):getDoor()
-            return not door:isLocked() and not door:isOpen() and lidHeld(T.lidPose(trailer), false)
+            return not door:isLocked() and not door:isOpen() and lidHeld(Kinds.lidPose(trailer.vehicle), false)
         end, "this client's copy of the lid unlocked and held shut")
         self.swings = {}
         -- Queues `act` from the box's area and a wait until the lid stands held `open`, noting what
@@ -55,7 +56,7 @@ test("renewable_energy_world_arrow_board_lid_swings", {
             T.waitFor(self, function()
                 -- The loot window keeps a pick only for a moment (ISInventoryPage.prerender).
                 seen.picked = seen.picked or loot.forceSelectedContainer
-                seen.pose = T.lidPose(trailer)
+                seen.pose = Kinds.lidPose(trailer.vehicle)
                 if seen.pose and seen.pose.playing and seen.pose.open and seen.pose.open > 0.1 and seen.pose.open < 0.9 then
                     seen.between = true
                 end
@@ -141,10 +142,10 @@ test("renewable_energy_world_arrow_board_locked_box_opens_with_the_lid_off", {
             ISVehiclePartMenu.onUninstallPart(p, self.lid)
         end)
         T.awaitVehicleState(self, trailer, function(state) return state.lid and not state.lid.installed end, "lidOff")
-        T.waitFor(self, function() return self.lid:getInventoryItem() == nil and T.copyState(trailer).lid.shown == "" end,
+        T.waitFor(self, function() return self.lid:getInventoryItem() == nil and Kinds.vehicleState(trailer.vehicle).lid.shown == "" end,
             "this client's copy of the lid taken off, showing no model")
         T.step(function()
-            self.lidOffPose = T.lidPose(trailer)
+            self.lidOffPose = Kinds.lidPose(trailer.vehicle)
             self.openAccess = trailer.vehicle:canAccessContainer(self.box:getIndex(), p)
         end)
         takeBattery(self, trailer)
@@ -157,11 +158,11 @@ test("renewable_energy_world_arrow_board_locked_box_opens_with_the_lid_off", {
             end
         end)
         T.awaitVehicleState(self, trailer, function(state) return state.lid and state.lid.installed end)
-        T.waitFor(self, function() return self.lid:getInventoryItem() ~= nil and lidHeld(T.lidPose(trailer), false) end,
+        T.waitFor(self, function() return self.lid:getInventoryItem() ~= nil and lidHeld(Kinds.lidPose(trailer.vehicle), false) end,
             "this client's copy of the lid put back, held shut")
         T.step(function()
             local door = self.lid:getDoor()
-            self.lidBack = { locked = door:isLocked(), open = door:isOpen(), shown = T.copyState(trailer).lid.shown }
+            self.lidBack = { locked = door:isLocked(), open = door:isOpen(), shown = Kinds.vehicleState(trailer.vehicle).lid.shown }
         end)
     end,
     validate = function(self)
@@ -357,7 +358,7 @@ test("renewable_energy_world_arrow_board_switch_works_only_in_the_open_box", {
             T.awaitVehicleState(self, trailer, function(state) return state.switchOn == on end, label)
             T.waitForVehicleCopy(self, trailer, function(copy) return copy.switchOn == on end,
                 "this client's copy of the switch " .. (on and "on" or "off"))
-            T.step(function() self.copies[label] = T.copyState(trailer) end)
+            T.step(function() self.copies[label] = Kinds.vehicleState(trailer.vehicle) end)
         end
         T.onVehicle(self, trailer, "setTrailer", {
             lidOpen = false, lidLocked = true, lidLockBroken = false, switchOn = true,

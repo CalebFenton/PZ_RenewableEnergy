@@ -1,4 +1,5 @@
 require "RenewableEnergy/Debug/RenewableEnergyTestLibWorld"
+local Kinds = require "RenewableEnergy/Debug/RenewableEnergyTestKinds"
 local Sprites = require "RenewableEnergy/Sprites"
 local Fixtures = require "RenewableEnergy/Debug/RenewableEnergyFixtures"
 
@@ -59,7 +60,7 @@ test("renewable_energy_world_bank_spawns_stocked", {
             expect(bank.stock.explored, what .. " is not explored")
             local copy = copyOf(self.squares[i], bank.sprite)
             expect(copy ~= nil and copy:isConnected(), what .. " isn't connected on this client")
-            expect(count >= 1 and T.inRange(count, stock.batteries),
+            expect(count >= 1 and Kinds.inRange(count, stock.batteries),
                 count .. " batteries in " .. what .. ", expected " .. stock.batteries.min .. " to " .. stock.batteries.max)
             T.expectFoundCharges(bank.stock.charges, what)
             local mean = answer.batteryWear[stock.wear].mean
@@ -160,11 +161,11 @@ test("renewable_energy_world_bank_modules_beside", {
         local under, at = self.reads.under, self.reads.at
         local found = #under.conditions
         expectEqual("modules lying by the bank under the chance", found, under.laid)
-        expect(T.inRange(found, spec), string.format("under the chance %d modules lie by the bank, expected %d to %d",
+        expect(Kinds.inRange(found, spec), string.format("under the chance %d modules lie by the bank, expected %d to %d",
             found, spec.min, spec.max))
         expect(under.inRoom, "a module lies outside the bank's room")
         for _, condition in ipairs(under.conditions) do
-            expect(T.inRange(condition, weathered), "a module beside the bank is at condition " .. condition)
+            expect(Kinds.inRange(condition, weathered), "a module beside the bank is at condition " .. condition)
         end
         expectEqual("modules laid at the chance", at.laid, 0)
         expectEqual("modules lying by the bank at the chance", #at.conditions, 0)
@@ -196,12 +197,12 @@ test("renewable_energy_world_crate_spawns_stocked", {
         local lines = ranges.crate
         expect(crate.stock.explored, "the crate is not explored")
         local conditions = crate.stock.modules
-        expect(T.inRange(#conditions, lines[T.FACTORY_MODULE]), #conditions .. " modules in the crate")
+        expect(Kinds.inRange(#conditions, lines[T.FACTORY_MODULE]), #conditions .. " modules in the crate")
         for _, condition in ipairs(conditions) do
-            expect(T.inRange(condition, ranges.cracked) or T.inRange(condition, ranges.weathered), "a crate module is at condition " .. condition)
+            expect(Kinds.inRange(condition, ranges.cracked) or Kinds.inRange(condition, ranges.weathered), "a crate module is at condition " .. condition)
         end
         local charges = crate.stock.charges
-        expect(T.inRange(#charges, lines[T.DEEP_CYCLE]), #charges .. " batteries in the crate")
+        expect(Kinds.inRange(#charges, lines[T.DEEP_CYCLE]), #charges .. " batteries in the crate")
         T.expectFoundCharges(charges, "the crate")
         local overlays = Sprites.crateOverlays
         expect(crate.overlay == overlays.closed or crate.overlay == overlays.full,
