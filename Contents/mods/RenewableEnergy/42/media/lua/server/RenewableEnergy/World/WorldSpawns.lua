@@ -11,6 +11,7 @@ local Specs = require "RenewableEnergy/Specs"
 local PowerBank = require "RenewableEnergy/PowerBank/PowerBank"
 local BankSystem = require "RenewableEnergy/PowerBank/BankSystem"
 local Finds = require "RenewableEnergy/Items/Finds"
+local Distributions = require "RenewableEnergy/Items/Distributions"
 local Place = require "RenewableEnergy/World/Place"
 local Chance = require "cf_commonlib/Chance"
 local Items = require "cf_commonlib/Items"
@@ -133,30 +134,37 @@ WorldSpawns.BANK_STOCK = {
 WorldSpawns.CRATE_WEAR = "used"
 
 -- What a crate holds, by stock name: lines of `item`, a count from `min` to `max` scaled by the
--- loot rarity `option` (none: always the count), each line stocked at its `chance` (none: always).
--- Modules get a site module's condition, and batteries CRATE_WEAR's.
+-- loot rarity option of the item's loot row (Distributions.items; an item with none, always the
+-- count), each line stocked at its `chance` (none: always). Modules get a site module's
+-- condition, and batteries CRATE_WEAR's.
 WorldSpawns.CRATE_STOCK = {
     -- An RV or cabin solar kit someone put away in a garage or storage unit: always panels and
     -- batteries, and usually the magazine that tells how to set them up.
     garageKit = {
-        { item = MODULE, min = 1, max = 2, option = "LRMSolarPanels" },
-        { item = "RenewableEnergy.DeepCycleBattery", min = 1, max = 2, option = "LRMBatteries" },
-        { item = "RenewableEnergy.ChargeController", min = 0, max = 1, option = "LRMMisc" },
-        { item = "RenewableEnergy.PowerInverter", min = 0, max = 1, option = "LRMMisc" },
-        { item = "RenewableEnergy.HomesteadPowerMag1", min = 1, max = 1, option = "LRMMisc", chance = 0.8 },
+        { item = MODULE, min = 1, max = 2 },
+        { item = "RenewableEnergy.DeepCycleBattery", min = 1, max = 2 },
+        { item = "RenewableEnergy.ChargeController", min = 0, max = 1 },
+        { item = "RenewableEnergy.PowerInverter", min = 0, max = 1 },
+        { item = "RenewableEnergy.HomesteadPowerMag1", min = 1, max = 1, chance = 0.8 },
         { item = "Base.ElectricWire", min = 4, max = 8 },
         { item = "Base.Screws", min = 1, max = 2 },
     },
     -- The substation's spares for its station battery and the lines: what the crate a world armed
     -- at the power yard before the yard lost its crate (SolarSites.KINDS) holds once its chunk loads.
     powerYard = {
-        { item = "RenewableEnergy.BatteryElectrolyte", min = 1, max = 3, option = "LRMBatteries" },
+        { item = "RenewableEnergy.BatteryElectrolyte", min = 1, max = 3 },
         { item = "Base.ElectricWire", min = 6, max = 12 },
         { item = "Base.Screws", min = 1, max = 2 },
     },
 }
 
 -- Stocking
+
+-- Item type -> the loot rarity option its loot row scales by.
+local RARITY_OPTION = {}
+for _, row in ipairs(Distributions.items) do
+    RARITY_OPTION[row.fullType] = row.option
+end
 
 -- Adds one of `part`'s types with its chance × the Misc rarity, if the bank has a slot for it.
 local function maybeAddPart(container, part, slots)
@@ -190,8 +198,9 @@ function WorldSpawns.stockCrate(container, stockName)
     for _, line in ipairs(WorldSpawns.CRATE_STOCK[stockName]) do
         if not line.chance or Chance.hit(line.chance) then
             local count = Chance.between(line.min, line.max)
-            if line.option then
-                count = Finds.scaled(count, line.option)
+            local option = RARITY_OPTION[line.item]
+            if option then
+                count = Finds.scaled(count, option)
             end
             for _ = 1, count do
                 Finds.add(container, line.item, WorldSpawns.CRATE_WEAR)
