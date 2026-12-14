@@ -270,18 +270,17 @@ local function placeGasifier(square, tier, lit)
     return thumpable
 end
 
--- Gives `player` what the materials list `list` (cf_commonlib's Materials) asks for: its skill
--- levels, each with its restore added to `restores`, and its items, each added to `given`. An item
--- counted in uses comes as one whole item.
+-- Gives `player` what the materials list `list` asks for (Fixtures.materialsToGive): its skill
+-- levels, each with its restore added to `restores`, and its items, each added to `given`.
 local function giveMaterials(player, list, given, restores)
+    local perks, items = Fixtures.materialsToGive(list)
+    for _, perk in ipairs(perks) do
+        table.insert(restores, PZHarness.Fixtures.setPerk(player, perk.perk, perk.level))
+    end
     local inventory = player:getInventory()
-    for _, material in ipairs(list) do
-        if material.perk then
-            table.insert(restores, PZHarness.Fixtures.setPerk(player, Perks[material.perk], material.need))
-        elseif material.item then
-            for _ = 1, material.uses and 1 or material.need or 1 do
-                table.insert(given, inventory:AddItem(material.item))
-            end
+    for _, item in ipairs(items) do
+        for _ = 1, item.count do
+            table.insert(given, inventory:AddItem(item.type))
         end
     end
 end

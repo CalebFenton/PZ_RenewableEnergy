@@ -1,5 +1,5 @@
--- Development only, not published. States of the mod's things that both the tests and the promo
--- shots set, so that a new saved field is added in one place.
+-- Development only, not published. States of the mod's things, and what its jobs ask of a
+-- character, that both the tests and the promo shots set, so that each is written in one place.
 
 local Battery = require "RenewableEnergy/PowerBank/Battery"
 local Digester = require "RenewableEnergy/Biogas/Digester"
@@ -31,6 +31,21 @@ function Fixtures.placeBank(square, sprite, items, charge)
             end
         end
     end)
+end
+
+--- What the materials list `list` (cf_commonlib's Materials) asks a character for: `perks`, each
+--- { perk, level }, and `items`, each { type, count }. An item counted in uses comes as one whole
+--- item, which holds more uses than any job takes. Water is the caller's own to pour.
+function Fixtures.materialsToGive(list)
+    local perks, items = {}, {}
+    for _, material in ipairs(list) do
+        if material.perk then
+            table.insert(perks, { perk = Perks[material.perk], level = material.need })
+        elseif material.item then
+            table.insert(items, { type = material.item, count = material.uses and 1 or material.need or 1 })
+        end
+    end
+    return perks, items
 end
 
 return Fixtures

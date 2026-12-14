@@ -58,18 +58,12 @@ local function materialItem(material)
     return not material.perk and not material.water and material.item or nil
 end
 
---- Queues giving the character what the materials list `list` (cf_commonlib's Materials) asks
---- for, into self.items[name]: its skill levels, and each item, tool or tagged item at its count.
---- An item counted in uses comes as one whole item, which holds more uses than any job takes.
---- Water is the test's own to pour.
+--- Queues giving the character what the materials list `list` asks for (Fixtures.materialsToGive),
+--- the items into self.items[name].
 function T.giveMaterials(self, name, list)
-    local items = {}
-    for _, material in ipairs(list) do
-        if material.perk then
-            T.setPerk(self, Perks[material.perk], material.need)
-        elseif materialItem(material) then
-            table.insert(items, { type = material.item, count = not material.uses and material.need or 1 })
-        end
+    local perks, items = Fixtures.materialsToGive(list)
+    for _, perk in ipairs(perks) do
+        T.setPerk(self, perk.perk, perk.level)
     end
     T.give(self, name, items)
 end
