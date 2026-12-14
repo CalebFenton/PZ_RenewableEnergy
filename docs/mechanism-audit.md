@@ -198,6 +198,12 @@ Native IsoMetaChunk exposes building/room intersection queries, but metadata roo
 - **Saved world ledgers:** site-name rolls, rural claims, empty failed outcomes, garden true-versus-number promises, and trailer stock markers preserve save compatibility and prevent respawn after player removal. Native object scans cannot replace that history.
 - **Separate readiness contracts:** room loot, surrounding-ground building rolls and durable named-site placement have different triggers and retry rules. A shared scheduler is not justified just because all three place objects.
 - **ArrowBoard correction:** native addVehicleDebug and world-story constructors overwrite part conditions after addToWorld/OnSpawnVehicleEnd. The installed item is overwritten too. Keep the saved original condition and next-tick correction until a genuinely later native hook is established.
+- **Status window's raw battery and inverter tests:** `Bank:state` reports only the first blocker, so an outdoors bank with no batteries must still say it has none; the window's `chargingLine` and `loadLine` test capacity and limit themselves.
+- **Load-kind labels in StatusRows:** the server's kind names are saved (`loadByKind`) and tested by name (`building`, `treadmill`); making them translation keys would tie saved identity to UI text.
+- **Smell levels as three arrays:** the three levels are the game's moodle levels; digester scores, the game's corpse counts and the window's words have different owners.
+- **Record SAVED_FIELDS beside initNew:** a library-level field table would change the record contract of every mod on cf_commonlib, with nil-versus-false defaults to settle, for no reported loss.
+- **WindSpin's charger count:** Kahlua has no `next`, so the counter is the cheap emptiness test.
+- **FumingObject:loaded's lookIndoors before afterChange:** the first call passes the tile, which a new record may not be linked to yet. A loaded digester, unlike a gasifier, refreshes its fumes and stink only at its next pass; not proven a bug, unchanged.
 
 ## Execution protocol and checkpoint
 
