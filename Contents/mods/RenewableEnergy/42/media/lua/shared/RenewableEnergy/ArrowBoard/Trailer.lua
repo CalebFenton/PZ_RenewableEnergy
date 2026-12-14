@@ -403,11 +403,6 @@ local function panelIf(allowed, vehicle, partId)
     return nil
 end
 
---- The trailer's panel `partId` if it holds a module that Seal Cracked Panel can seal, else nil.
-function ArrowBoard.sealablePanel(vehicle, partId)
-    return panelIf(ModuleRepair.sealable, vehicle, partId)
-end
-
 --- Why Seal Cracked Panel can't seal the trailer's panel `partId`, or nil when it can.
 function ArrowBoard.sealRefusal(vehicle, partId)
     local part, item = panelAt(vehicle, partId)

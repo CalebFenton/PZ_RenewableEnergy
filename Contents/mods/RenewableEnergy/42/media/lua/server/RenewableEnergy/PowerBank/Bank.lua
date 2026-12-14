@@ -16,7 +16,6 @@
 if isClient() then return end
 
 local Places = require "RenewableEnergy/Places"
-local Specs = require "RenewableEnergy/Specs"
 local Sprites = require "RenewableEnergy/Sprites"
 local Sources = require "RenewableEnergy/PowerBank/Sources"
 local PanelSource = require "RenewableEnergy/PowerBank/PanelSource"
@@ -155,10 +154,6 @@ function Bank:refresh()
     self:recount()
     self:switchGenerator()
     self:afterChange()
-end
-
-function Bank:spec()
-    return Specs.banks[self.bankType]
 end
 
 --- The bank's container, or nil while its chunk is unloaded.
