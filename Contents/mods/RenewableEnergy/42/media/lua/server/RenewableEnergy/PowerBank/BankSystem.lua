@@ -113,7 +113,7 @@ local function makeBank(square, spriteName, index, from, fill)
             end
         end,
         -- On a server each of these syncs the generator by its index on the square; a sync can reach a
-        -- client before the generator does and be dropped there, so a client asks again ("resync").
+        -- client before the generator does and be dropped there, so a client asks again (PowerBank.RESYNC_COMMAND).
         afterSend = function()
             generator:setCondition(100)
             generator:setFuel(10)
@@ -215,13 +215,13 @@ local function mayRefresh(bank, player)
     return true
 end
 
--- A client sends only "watch", "unwatch", "resync" and PowerBank.AIR_COMMAND. Every job that
+-- A client sends only PowerBank's WATCH, UNWATCH, RESYNC and AIR commands. Every job that
 -- changes a bank comes as a RenewableEnergyAction, whose complete() checks the character is at it,
 -- so a forged command packet can't reach a bank from afar.
 function BankSystem:OnClientCommand(command, player, args)
     local bank = player and type(args) == "table" and BankSystem.bankAt(args.bank)
     if not bank then return end
-    if command == "watch" and bank:inViewOf(player) then
+    if command == PowerBank.WATCH_COMMAND and bank:inViewOf(player) then
         local new = bank:watch(player)
         if mayRefresh(bank, player) then
             bank:refresh()
@@ -229,9 +229,9 @@ function BankSystem:OnClientCommand(command, player, args)
             -- A window closed and opened again within the wait still needs the status.
             bank:sendStatusTo(player)
         end
-    elseif command == "unwatch" then
+    elseif command == PowerBank.UNWATCH_COMMAND then
         bank:unwatch(player)
-    elseif command == "resync" and bank:inViewOf(player) then
+    elseif command == PowerBank.RESYNC_COMMAND and bank:inViewOf(player) then
         local isoObject = bank:getIsoObject()
         if isoObject then
             isoObject:sync()

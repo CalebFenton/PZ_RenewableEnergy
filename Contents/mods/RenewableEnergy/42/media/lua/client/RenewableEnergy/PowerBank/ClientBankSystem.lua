@@ -26,7 +26,7 @@ if isClient() then
     Events.OnObjectAdded.Add(function(isoObject)
         local player = getPlayer()
         if player and PowerBank.isBank(isoObject) then
-            BankSystem.instance:sendCommand(player, "resync", { bank = Squares.positionOf(isoObject) })
+            BankSystem.instance:sendCommand(player, PowerBank.RESYNC_COMMAND, { bank = Squares.positionOf(isoObject) })
         end
     end)
 end
@@ -43,20 +43,20 @@ end
 --- `player` watches the status of `bank` (single player too): the server sends it now, after a
 --- fresh look at the bank, and after every change until unwatchStatus. The status window watches
 --- while it is open. Jobs that change a bank go through RenewableEnergyAction instead; besides
---- watching, the server takes no command from a client but "resync" and BankFumes.lua's question.
+--- watching, the server takes no command from a client but resync and BankFumes.lua's question.
 function BankSystem.watchStatus(player, bank)
     local position = Squares.positionOf(bank)
     local key = keyOf(position)
     watching[key] = watching[key] or {}
     watching[key][player:getPlayerNum()] = true
-    BankSystem.instance:sendCommand(player, "watch", { bank = position })
+    BankSystem.instance:sendCommand(player, PowerBank.WATCH_COMMAND, { bank = position })
 end
 
 --- `player` stops watching the status of `bank`.
 function BankSystem.unwatchStatus(player, bank)
     local position = Squares.positionOf(bank)
     local key = keyOf(position)
-    BankSystem.instance:sendCommand(player, "unwatch", { bank = position })
+    BankSystem.instance:sendCommand(player, PowerBank.UNWATCH_COMMAND, { bank = position })
     local players = watching[key]
     if players then
         players[player:getPlayerNum()] = nil
