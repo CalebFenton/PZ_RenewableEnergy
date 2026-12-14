@@ -41,11 +41,11 @@ function SolarCellCharger.acceptItem(container, item)
     return SolarCellCharger.isCell(item) and container:getItems():size() < SolarCellCharger.SLOTS
 end
 
-Containers.filter({ sprites = { Sprites.cellCharger }, isObject = SolarCellCharger.isCharger, accept = ACCEPT_FUNCTION })
+Containers.filter({ sprites = Sprites.namesOf("cellCharger"), isObject = SolarCellCharger.isCharger, accept = ACCEPT_FUNCTION })
 
 -- Only the authority charges, so only it keeps places.
 local chargers = not isClient() and PlaceTracker.new({
-    sprites = { Sprites.cellCharger },
+    sprites = Sprites.namesOf("cellCharger"),
     matches = SolarCellCharger.isCharger,
 })
 
