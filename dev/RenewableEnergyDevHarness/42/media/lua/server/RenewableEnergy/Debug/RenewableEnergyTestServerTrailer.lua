@@ -9,6 +9,7 @@ require "PZHarness/Rolls"
 local Helpers = require "RenewableEnergy/Debug/RenewableEnergyTestHelpers"
 local Kinds = require "RenewableEnergy/Debug/RenewableEnergyTestKinds"
 local Items = require "cf_commonlib/Items"
+local Squares = require "cf_commonlib/Squares"
 local ArrowBoard = require "RenewableEnergy/ArrowBoard/Trailer"
 local Battery = require "RenewableEnergy/PowerBank/Battery"
 local Finds = require "RenewableEnergy/Items/Finds"
@@ -162,20 +163,16 @@ handler("arrowBoardRun", function(_, args)
     return { result = result, watts = watts, flatWh = Sun.wattsFrom(1, sky.flat), state = vehicleState(vehicle) }
 end)
 
--- The authority's trailers before a chunk reload trip, by place, so that the one found after it
--- tells whether the authority's chunk went too.
+-- The authority's trailers before a chunk reload trip, by place (Squares.placeKey), so that the one
+-- found after it tells whether the authority's chunk went too.
 local beforeReload = {}
-
-local function placeKey(at)
-    return at.x .. "," .. at.y .. "," .. at.z
-end
 
 -- How far from its spawn square a trailer is looked for once its chunk is back.
 local RELOAD_SEARCH = 4
 
 -- Notes the trailer `args` names as it stands before its chunk goes.
 handler("arrowBoardBeforeReload", function(_, args, defer)
-    local key = placeKey(args)
+    local key = Squares.placeKey(args.x, args.y, args.z)
     beforeReload[key] = PZHarness.vehicleAt(args)
     defer(function() beforeReload[key] = nil end)
     return {}
@@ -185,7 +182,7 @@ end)
 -- state, and whether it is a new object, loaded from the save. A new one is removed when the test
 -- ends, since the fixture's removal takes only the object it placed.
 handler("arrowBoardAfterReload", function(_, args, defer)
-    local key = placeKey(args)
+    local key = Squares.placeKey(args.x, args.y, args.z)
     for dx = -RELOAD_SEARCH, RELOAD_SEARCH do
         for dy = -RELOAD_SEARCH, RELOAD_SEARCH do
             local square = getSquare(args.x + dx, args.y + dy, args.z)
