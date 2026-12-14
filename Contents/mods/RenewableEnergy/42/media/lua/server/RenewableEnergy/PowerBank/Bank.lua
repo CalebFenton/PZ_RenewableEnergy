@@ -45,13 +45,17 @@ Bank.SAVED_FIELDS = {
     "bankType", "name", "on", "overloaded", "indoors", "gridPowered", "charge", "nominalWh", "batteries",
     "inverters", "chargers", "controllers", "sources", "loadW", "loadByKind", "loadElsewhere",
     "chargeSource", "chargeWantW", "generator", "day", "cycleHigh", "cycleDepth", "pendingDepths", "pendingPartWear",
-    "solarWhToday", "loadWhToday", "empty", "windWhToday", "runWhToday", "backupWhToday", "connected",
+    "loadWhToday", "empty", "backupWhToday", "connected",
     -- A building powered through Generator Powered Buildings (GpbBuildings): the litres it took
     -- since the last pass, and its watts.
     "gpbLitres", "gpbW",
     -- The last pass's sun and watts, for a status built before the next pass.
     "now",
 }
+-- Each family's watt-hours today.
+for _, family in ipairs(Sources.FAMILIES) do
+    table.insert(Bank.SAVED_FIELDS, family.today)
+end
 
 -- How the bank runs each family of source (Sources.FAMILIES): connect(player, source, isoObject,
 -- facing, material), if any, fills a newly connected source's record and teaches `player` what

@@ -1,7 +1,9 @@
 -- Every kind of source a bank takes, by its Sprites.kindOf kind: its family, which decides how a
 -- bank runs it (server/RenewableEnergy/PowerBank/<Family>Source.lua), and its row of its owner's
--- ratings (Specs.mounts, Wind.SPEC.turbines, Treadmill.SPEC). A new kind needs only its row and
--- its sprites; a new family, its row of FAMILIES and its server module.
+-- ratings (Specs.mounts, Wind.SPEC.turbines, Treadmill.SPEC). A new kind needs its row, its
+-- sprites and its name in the status window (StatusRows' SOURCE_NAMES); a new family, its row of
+-- FAMILIES, its server module (Bank.FAMILY) and its output in the status window (StatusRows'
+-- OUTPUTS).
 
 local Specs = require "RenewableEnergy/Specs"
 local Sprites = require "RenewableEnergy/Sprites"
