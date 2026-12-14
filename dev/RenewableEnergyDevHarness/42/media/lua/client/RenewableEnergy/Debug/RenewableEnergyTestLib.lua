@@ -327,6 +327,17 @@ function T.bankPart(self, bank, fullType, changes)
     T.onRecord(self, bank, "bankPart", changes)
 end
 
+--- The condition a new `fullType` battery keeps after one day's discharge `depth` deep at the
+--- Battery Wear option the test set, in whole points, from the design statement rather than the
+--- mod's formula: cycle life falls with the square of the depth, anchored at the type's
+--- Specs.batteries cyclesAt50. The scenes measure their depth, so the answer follows it.
+function T.conditionAfterDischarge(fullType, depth)
+    local max = instanceItem(fullType):getConditionMax()
+    local wear = (depth / 0.5) ^ 2 / Specs.batteries[fullType].cyclesAt50
+        * (SandboxVars.RenewableEnergy.BatteryWear / 100)
+    return max - math.floor(wear * max)
+end
+
 --- The share of its rating a solar module makes in full sun at Sunlight Multiplier 1: the
 --- design's system efficiency (Sun.lua), written out so that the tests pin it.
 T.SOLAR_EFFICIENCY = 0.8

@@ -106,10 +106,12 @@ test("renewable_energy_battery_depth_of_discharge_wears_batteries", {
         if not (expect(drawn > 0, "the bank drew nothing across midnight")
             and expect(morning.charge > 0, "the batteries ran out across midnight")) then return end
         local afterMidnight = drawn * PAST_MIDNIGHT / PASS_HOURS
-        -- A day run down to 0.3, about 0.7 deep, is (0.7 / 0.5)^2 = 2 half-deep cycles of a jar
-        -- battery's 900; at six times wear that is 1.3 of its 100 points, one whole.
+        local max = instanceItem(T.JAR_BATTERY):getConditionMax()
+        local expected = T.conditionAfterDischarge(T.JAR_BATTERY, evening.cycleDepth + drawn - afterMidnight)
+        if not expect(expected < max, "a " .. evening.cycleDepth .. " deep day wears a jar battery less than a point,"
+            .. " so its wear can't show") then return end
         local battery = stateItem(morning, T.JAR_BATTERY)
-        expectEqual("jar battery condition after the deep day", battery and battery.condition, 99)
+        expectEqual("jar battery condition after the deep day", battery and battery.condition, expected)
         -- The run's last wait already failed the test if this client's copy differs.
         expectNear("cycle depth on the new day, the draw after midnight", morning.cycleDepth, afterMidnight, 0.001)
         local status = morning.status

@@ -314,9 +314,9 @@ test("renewable_energy_world_arrow_board_cycle_ends_at_midnight", {
         if not expectNear("the share of the car battery the lamps drew across midnight", drawn,
             ArrowBoard.SPEC.lampShare * PASS_HOURS, useDelta) then return end
         local afterMidnight = drawn * PAST_MIDNIGHT / PASS_HOURS
-        -- A day run down to 0.2, 0.8 deep with the lamps' sliver, is (0.8 / 0.5)^2 = 2.56 half-deep
-        -- cycles of a car battery's 300; at ten times wear that is 8.5 of its 100 points, 8 whole.
-        expectEqual("the battery's condition after midnight", after.condition, 92)
+        local expected = T.conditionAfterDischarge(T.CAR_BATTERY, 1 - EVENING_CHARGE + drawn - afterMidnight)
+        if not expect(expected < full, "the day's depth wears a car battery less than a point, so its wear can't show") then return end
+        expectEqual("the battery's condition after midnight", after.condition, expected)
         expectNear("the box's cycle depth on the new day, the draw after midnight", morning.box.cycleDepth, afterMidnight, 1e-4)
     end,
 })
