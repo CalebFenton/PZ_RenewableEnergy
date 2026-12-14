@@ -444,13 +444,14 @@ test("renewable_energy_bank_unloaded_bank_carries_on_and_writes_back_on_load", {
             "away the batteries gave %.2f hours of the bank's draw, expected %d to %d", drainedHours, AWAY_HOURS, AWAY_HOURS + 1))
         expect(away.status.chargeSource == nil, "away with the grid gone the chargers charge from " .. tostring(away.status.chargeSource))
         expectEqual("the inverter's condition as the bank left, which the hours away must wear", T.stateCondition(left, T.INVERTER_CHARGER), 100)
+        -- The day run down to 0.3, 0.7 deep, is (0.7 / 0.5)^2 = 2 half-deep cycles: at six times
+        -- wear 1.3 points of a jar battery's 100 (900 such cycles), one whole, and 0.8 of an L-16's
+        -- (1500), none.
         local cameBack = {
-            [T.JAR_BATTERY] = T.conditionAfterDischarge(T.JAR_BATTERY, left.cycleDepth),
-            [T.L16] = T.conditionAfterDischarge(T.L16, left.cycleDepth),
+            [T.JAR_BATTERY] = 99,
+            [T.L16] = 100,
             [T.INVERTER_CHARGER] = 100 - math.floor(PRIMED_WEAR + Specs.partWear.perHour.inverter * AWAY_HOURS),
         }
-        expect(cameBack[T.JAR_BATTERY] < 100, string.format("a %.2f deep day doesn't wear the jar battery a whole point,"
-            .. " so its wear can't show", left.cycleDepth))
         local function check(what, fullType, condition, uses)
             expectEqual(what .. "'s condition", condition, cameBack[fullType])
             if fullType ~= T.INVERTER_CHARGER then

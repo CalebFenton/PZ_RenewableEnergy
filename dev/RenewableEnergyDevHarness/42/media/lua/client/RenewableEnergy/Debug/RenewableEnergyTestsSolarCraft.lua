@@ -4,7 +4,6 @@ local Specs = require "RenewableEnergy/Specs"
 local Recipes = require "RenewableEnergy/Recipes"
 local Panel = require "RenewableEnergy/PowerBank/Panel"
 local ModuleRepair = require "RenewableEnergy/PowerBank/ModuleRepair"
-local Wear = require "RenewableEnergy/PowerBank/Wear"
 local Items = require "cf_commonlib/Items"
 local Sprites = require "RenewableEnergy/Sprites"
 
@@ -229,13 +228,14 @@ test("renewable_energy_solar_craft_mounts_keep_their_modules_and_teach_once", {
 local SEAL, REGLAZE, TAKE_APART = "RenewableEnergy_RepairCrackedModule", "RenewableEnergy_ReglazeModule",
     "RenewableEnergy_TakeApartShatteredModule"
 local CAP = ModuleRepair.SEAL_CAP
-local function sealCap(seals) return CAP - seals * Wear.REPAIR_LIMIT_STEP end
+-- Two earlier seals lower the cap by 10 each.
+local CAP_AFTER_TWO = CAP - 20
 local function share(part) return math.floor(Items.conditionMaxOf(T.FACTORY_MODULE) * part) end
 local HEAVY, NEW = share(Specs.crackLooks.heavyBelow) - 1, share(1)
 T.conditionCraftsTest("renewable_energy_solar_craft_module_by_condition_and_seals", T.FACTORY_MODULE, {
     { SEAL, "adds a step", before = CAP - ModuleRepair.SEAL_ADDS - 1, repaired = 0, after = CAP - 1, repairedAfter = 1 },
     { SEAL, "just below the cap stops at it", before = CAP - 1, repaired = 0, after = CAP, repairedAfter = 1 },
-    { SEAL, "after two seals stops at the lower cap", before = sealCap(2) - 1, repaired = 2, after = sealCap(2), repairedAfter = 3 },
+    { SEAL, "after two seals stops at the lower cap", before = CAP_AFTER_TWO - 1, repaired = 2, after = CAP_AFTER_TWO, repairedAfter = 3 },
     { SEAL, "at the cap refused", before = CAP, repaired = 0, refused = true },
     { REGLAZE, "heavy cracks and seals come back as new", before = HEAVY, repaired = 3, after = NEW, repairedAfter = 0 },
     { REGLAZE, "a little wear comes back as new", before = NEW - 5, repaired = 0, after = NEW, repairedAfter = 0 },

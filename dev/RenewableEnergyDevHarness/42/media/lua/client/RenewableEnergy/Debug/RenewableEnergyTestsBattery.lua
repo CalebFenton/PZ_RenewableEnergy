@@ -106,12 +106,10 @@ test("renewable_energy_battery_depth_of_discharge_wears_batteries", {
         if not (expect(drawn > 0, "the bank drew nothing across midnight")
             and expect(morning.charge > 0, "the batteries ran out across midnight")) then return end
         local afterMidnight = drawn * PAST_MIDNIGHT / PASS_HOURS
-        local max = instanceItem(T.JAR_BATTERY):getConditionMax()
-        local expected = T.conditionAfterDischarge(T.JAR_BATTERY, evening.cycleDepth + drawn - afterMidnight)
-        if not expect(expected < max, "a " .. evening.cycleDepth .. " deep day wears a jar battery less than a point,"
-            .. " so its wear can't show") then return end
+        -- A day run down to 0.3, about 0.7 deep, is (0.7 / 0.5)^2 = 2 half-deep cycles of a jar
+        -- battery's 900; at six times wear that is 1.3 of its 100 points, one whole.
         local battery = stateItem(morning, T.JAR_BATTERY)
-        expectEqual("jar battery condition after the deep day", battery and battery.condition, expected)
+        expectEqual("jar battery condition after the deep day", battery and battery.condition, 99)
         -- The run's last wait already failed the test if this client's copy differs.
         expectNear("cycle depth on the new day, the draw after midnight", morning.cycleDepth, afterMidnight, 0.001)
         local status = morning.status
@@ -148,28 +146,23 @@ test("renewable_energy_battery_shift_steps_whole_uses", {
 -- its type.
 local CAR_BATTERY2, ELECTROLYTE = "Base.CarBattery2", "RenewableEnergy.BatteryElectrolyte"
 local START_CHARGE = 0.7
--- The most a repair brings a battery repaired `repairs` times to: Battery.REPAIR_LIMIT, a
--- Wear.REPAIR_LIMIT_STEP lower for each earlier repair, so that repairs run out.
-local function limit(repairs) return Battery.REPAIR_LIMIT - repairs * Wear.REPAIR_LIMIT_STEP end
--- The fewest repairs that leave no room for another, even at condition 1.
-local SPENT = 0
-while limit(SPENT) > 1 do SPENT = SPENT + 1 end
+-- The fewest repairs that leave no room for another, even at condition 1: Recondition's limit of
+-- 85 falls 10 a repair, to -5 after nine.
+local SPENT = 9
 
 -- Service adds a step up to Battery.SERVICE_SHORTFALL short of the limit, keeps the charge and
 -- doesn't count as a repair, and its own OnTest refuses a battery at its stopping point;
 -- Recondition sets the limit, empties the battery and counts once, and its OnTest refuses a
--- battery at the limit.
-local SERVICE, RECONDITION, STEP = "RenewableEnergy_ServiceBattery", "RenewableEnergy_ReconditionBattery", Battery.SERVICE_REPAIR
-local function serviceLimit(repairs) return limit(repairs) - Battery.SERVICE_SHORTFALL end
+-- battery at the limit. By hand from the design: Recondition's limit is 85, 10 lower for each
+-- earlier repair (65 after two); Service adds 10 and stops 20 short of it (65 new, 45 after two).
+local SERVICE, RECONDITION = "RenewableEnergy_ServiceBattery", "RenewableEnergy_ReconditionBattery"
 T.conditionCraftsTest("renewable_energy_battery_craft_repairs_stop_at_a_falling_limit", CAR_BATTERY2, {
-    { SERVICE, "adds a step, keeps the charge and doesn't count", before = serviceLimit(0) - 2 * STEP, repaired = 0,
-        after = serviceLimit(0) - STEP, repairedAfter = 0 },
-    { SERVICE, "after two repairs stops short of the lower limit", before = serviceLimit(2) - 1, repaired = 2,
-        after = serviceLimit(2), repairedAfter = 2 },
-    { SERVICE, "at its stopping point refused", before = serviceLimit(2), repaired = 2, refused = true },
-    { RECONDITION, "after two repairs restores the lower limit and empties", before = limit(2) - 2 * STEP, repaired = 2,
-        after = limit(2), repairedAfter = 3, charge = 0 },
-    { RECONDITION, "at the limit refused", before = limit(2), repaired = 2, refused = true },
+    { SERVICE, "adds a step, keeps the charge and doesn't count", before = 45, repaired = 0, after = 55, repairedAfter = 0 },
+    { SERVICE, "after two repairs stops short of the lower limit", before = 44, repaired = 2, after = 45, repairedAfter = 2 },
+    { SERVICE, "at its stopping point refused", before = 45, repaired = 2, refused = true },
+    { RECONDITION, "after two repairs restores the lower limit and empties", before = 45, repaired = 2,
+        after = 65, repairedAfter = 3, charge = 0 },
+    { RECONDITION, "at the limit refused", before = 65, repaired = 2, refused = true },
     { RECONDITION, "past the last repair refused", before = 1, repaired = SPENT, refused = true },
 }, {
     uses = START_CHARGE,
