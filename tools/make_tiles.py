@@ -95,9 +95,15 @@ def gas_heater(**props):
                     Material="MetalPlates", BlocksPlacement="", solidtrans="", IsLow="", **props)
 
 
+# The container types of tiles built in place: a building menu's entity is an IsoThumpable, which
+# loot respawn never refills.
+BUILT_IN_CONTAINERS = set()
+
+
 def built_in_place(name, container, capacity, material, material2, **props):
     """A digester or gasifier. It is built where it stands and scrapped there, never carried, so it
     gives no item and is too heavy to pick up. Scrap materials are the game's own."""
+    BUILT_IN_CONTAINERS.add("RenewableEnergy" + container)
     return {"IsMoveAble": "", "CustomName": name, "container": "RenewableEnergy" + container,
             "ContainerCapacity": str(capacity), "Material": material, "Material2": material2, "CanScrap": "",
             "PickUpWeight": "400", "BlocksPlacement": "", "solidtrans": "", **props}
@@ -290,6 +296,11 @@ def sprite_tiles():
         "cracks": cracks,
         "homemadeModules": by_slot(*HOMEMADE_MODULES),
         "bankFill": fills,
+        # The container types of the mod's tiles that loot respawn would refill (Distributions),
+        # and the solar crate's.
+        "containers": {"refilled": sorted({tile["container"] for tile in TILES.values() if "container" in tile}
+                                          - BUILT_IN_CONTAINERS),
+                       "crate": TILES[SOLAR_CRATE]["container"]},
     }
 
 

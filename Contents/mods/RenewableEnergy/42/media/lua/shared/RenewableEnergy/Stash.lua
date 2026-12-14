@@ -17,7 +17,7 @@ Stash.descriptions = {}
 
 -- The room definition that stocks a stash house (Distributions.lua) and the crate it brings.
 Stash.SPAWN_TABLE = "RenewableEnergyStashCache"
-Stash.CRATE_TYPE = "RenewableEnergySolarBox"
+Stash.CRATE_TYPE = Sprites.containers.crate
 -- Vanilla's name for a map that has been drawn on.
 local ANNOTATED_MAP = "Stash_AnnotedMap"
 

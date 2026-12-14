@@ -71,6 +71,9 @@ local ModuleRepair = require "RenewableEnergy/PowerBank/ModuleRepair"
 -- battery overlay per battery it holds, in slot order, then its meter. The meter is on the bank's
 -- front, so facing N or W, away from the camera, a bank shows none and has no `meter`. The E, N
 -- and W overlays are in a second tileset: a tileset holds 512 tiles (IsoWorld.LoadTileDefinitions).
+--
+-- containers: the container types of the tiles: `refilled`, those loot respawn would refill (every
+-- one but the digesters' and gasifiers', which are built in place); `crate`, the solar crate's.
 local Sprites = require "RenewableEnergy/SpriteTiles"
 
 --- The tile a placed `spriteName` turns as: its turnable twin for one of Sprites.fixedTiles, else

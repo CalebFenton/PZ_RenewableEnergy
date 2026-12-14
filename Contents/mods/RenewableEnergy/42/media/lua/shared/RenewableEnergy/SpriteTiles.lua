@@ -1326,4 +1326,17 @@ return {
             },
         },
     },
+    containers = {
+        refilled = {
+            "RenewableEnergyBatteryBankMetal",
+            "RenewableEnergyBatteryBankWood",
+            "RenewableEnergyBatteryBoxMetal",
+            "RenewableEnergyBatteryBoxWood",
+            "RenewableEnergyBatteryRackMetal",
+            "RenewableEnergyBatteryRackWood",
+            "RenewableEnergyCellCharger",
+            "RenewableEnergySolarBox",
+        },
+        crate = "RenewableEnergySolarBox",
+    },
 }
