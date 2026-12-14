@@ -34,7 +34,7 @@ local function fridgeKind(object)
     return "fridge"
 end
 
--- The kind the status lists `object` as (StatusWindow's LOAD_KINDS).
+-- The kind the status lists `object` as (StatusRows' LOAD_KINDS).
 local function kindOf(object)
     if instanceof(object, "IsoStove") then
         return object:isMicrowave() and "microwave" or "range"
@@ -87,7 +87,7 @@ function Loads.new(at)
         home = at and buildingOf(getSquare(at.x, at.y, at.z)), elsewhere = { watts = 0, kinds = {} } }
 end
 
---- Add an appliance of kind `name` (StatusWindow's LOAD_KINDS) drawing `watts` to `load`, in
+--- Add an appliance of kind `name` (StatusRows' LOAD_KINDS) drawing `watts` to `load`, in
 --- another building if `elsewhere`.
 function Loads.add(load, name, watts, elsewhere)
     load.watts = load.watts + watts

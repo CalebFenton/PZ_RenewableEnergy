@@ -280,7 +280,7 @@ function Digester.holderOverlay(holder, gas, torn)
 end
 
 GlobalObjects.declare(Digester, {
-    prefix = Utilities.CLASS_PREFIX, name = "Digester", kind = "digester",
+    prefix = Utilities.CLASS_PREFIX, name = "Digester",
     isObject = Digester.isDigester, sprites = Sprites.namesOf("digester"),
     accept = "RenewableEnergy.Digester.acceptItem",
     -- The summary (DigesterObject:buildSummary) gets `hopper`, the feeds waiting, from this side's

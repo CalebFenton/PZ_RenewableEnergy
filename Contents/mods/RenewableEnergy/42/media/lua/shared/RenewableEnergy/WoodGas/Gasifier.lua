@@ -211,7 +211,7 @@ function Gasifier.squareOnSide(x, y, z, side)
 end
 
 GlobalObjects.declare(Gasifier, {
-    prefix = Utilities.CLASS_PREFIX, name = "Gasifier", kind = "gasifier",
+    prefix = Utilities.CLASS_PREFIX, name = "Gasifier",
     isObject = Gasifier.isGasifier, sprites = Sprites.namesOf("gasifier"), accept = ACCEPT,
     -- The summary (GasifierObject:buildSummary) gets what follows from this side's copies of the
     -- containers and the clock: `hopperKg` (the hopper and the firebox), the filter's `clean` and

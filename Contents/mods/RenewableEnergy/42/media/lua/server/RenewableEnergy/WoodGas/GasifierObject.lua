@@ -10,7 +10,7 @@ if isClient() then return end
 
 local Utilities = require "RenewableEnergy/Utilities"
 local Sprites = require "RenewableEnergy/Sprites"
-local ObjectSystem = require "RenewableEnergy/ObjectSystem"
+local FumingObject = require "RenewableEnergy/FumingObject"
 local GasKit = require "RenewableEnergy/GasLine/GasKit"
 local Gasifier = require "RenewableEnergy/WoodGas/Gasifier"
 local GeneratorReach = require "cf_commonlib/GeneratorReach"
@@ -19,7 +19,7 @@ local Items = require "cf_commonlib/Items"
 local Squares = require "cf_commonlib/Squares"
 local Tiles = require "cf_commonlib/Tiles"
 
-local GasifierObject = ObjectSystem.Object:derive("RenewableEnergy_Gasifier")
+local GasifierObject = FumingObject:derive("RenewableEnergy_Gasifier")
 
 -- The fields the Global Object System saves with the world, besides lastHour (cf_commonlib's
 -- ObjectSystem); a field renamed here is lost from existing saves.
@@ -64,7 +64,7 @@ function GasifierObject:stateToIsoObject(isoObject)
 end
 
 function GasifierObject:loaded(isoObject)
-    ObjectSystem.Object.loaded(self, isoObject)
+    FumingObject.loaded(self, isoObject)
     self:afterChange()
 end
 

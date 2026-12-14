@@ -1,6 +1,7 @@
--- The base of the records of the mod's Global Object System features with tiers (digesters,
--- gasifiers), on cf_commonlib's ObjectSystem.Object, with what the mod's session-only services ask
--- of them. Each feature's system is cf_commonlib's ObjectSystem.define of its declared owner.
+-- The base of the records of the mod's Global Object System features that come in tiers and fill
+-- their building with fumes (digesters, gasifiers), on cf_commonlib's ObjectSystem.Object, with
+-- what the mod's session-only services ask of them. Each feature's system is cf_commonlib's
+-- ObjectSystem.define of its declared owner.
 
 if isClient() then return end
 
@@ -8,15 +9,12 @@ local Utilities = require "RenewableEnergy/Utilities"
 local Fumes = require "RenewableEnergy/Fumes"
 local LibObjectSystem = require "cf_commonlib/ObjectSystem"
 
-local ObjectSystem = {}
-
---- The base of the mod's records (cf_commonlib's ObjectSystem.Object). Saves keep its class name.
+-- Saves keep its class name.
 local Object = LibObjectSystem.Object:derive(Utilities.CLASS_PREFIX .. "Object")
-ObjectSystem.Object = Object
 
 --- What the record goes by in session-only services (Stink, Fumes).
 function Object:key()
-    return self.luaSystem.owner.feature.kind .. ":" .. self.x .. "," .. self.y .. "," .. self.z
+    return self.luaSystem.owner.feature.name .. ":" .. self.x .. "," .. self.y .. "," .. self.z
 end
 
 function Object:tierSpec()
@@ -51,4 +49,4 @@ function Object:aboutToRemoveFromSystem()
     Fumes.set(self:key(), nil, false)
 end
 
-return ObjectSystem
+return Object

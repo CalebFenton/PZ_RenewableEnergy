@@ -9,7 +9,7 @@ if isClient() then return end
 
 local Utilities = require "RenewableEnergy/Utilities"
 local Sprites = require "RenewableEnergy/Sprites"
-local ObjectSystem = require "RenewableEnergy/ObjectSystem"
+local FumingObject = require "RenewableEnergy/FumingObject"
 local Digester = require "RenewableEnergy/Biogas/Digester"
 local Stink = require "RenewableEnergy/Biogas/Stink"
 local GasHeater = require "RenewableEnergy/Biogas/GasHeater"
@@ -17,7 +17,7 @@ local GasKit = require "RenewableEnergy/GasLine/GasKit"
 local Items = require "cf_commonlib/Items"
 local Tiles = require "cf_commonlib/Tiles"
 
-local DigesterObject = ObjectSystem.Object:derive("RenewableEnergy_Digester")
+local DigesterObject = FumingObject:derive("RenewableEnergy_Digester")
 
 -- The fields the Global Object System saves with the world, besides lastHour (cf_commonlib's
 -- ObjectSystem); a field renamed here is lost from existing saves.
@@ -98,7 +98,7 @@ function DigesterObject:stateToIsoObject(isoObject)
 end
 
 function DigesterObject:loaded(isoObject)
-    ObjectSystem.Object.loaded(self, isoObject)
+    FumingObject.loaded(self, isoObject)
     self:snapshotHopper(isoObject:getContainer())
     self:show()
     self:sendSummary()
@@ -106,7 +106,7 @@ end
 
 --- Also whether it stands in a room (IsoGridSquare.isInARoom), whose air it takes while unloaded.
 function DigesterObject:lookIndoors(isoObject)
-    ObjectSystem.Object.lookIndoors(self, isoObject)
+    FumingObject.lookIndoors(self, isoObject)
     isoObject = isoObject or self:getIsoObject()
     if isoObject then
         self.inRoom = isoObject:getSquare():isInARoom()
@@ -131,7 +131,7 @@ function DigesterObject:aboutToRemoveFromSystem()
     else
         Stink.clearLater(self:key())
     end
-    ObjectSystem.Object.aboutToRemoveFromSystem(self)
+    FumingObject.aboutToRemoveFromSystem(self)
 end
 
 --- The gas the holder stores, nothing once torn.
