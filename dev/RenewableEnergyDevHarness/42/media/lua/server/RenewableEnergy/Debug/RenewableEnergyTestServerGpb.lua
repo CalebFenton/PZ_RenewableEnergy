@@ -5,14 +5,11 @@
 require "PZHarness/ServerHandlers"
 require "PZHarness/ServerRecords"
 local Squares = require "cf_commonlib/Squares"
+local Helpers = require "RenewableEnergy/Debug/RenewableEnergyTestHelpers"
 
 local handler, need = PZHarness.serverHandler, PZHarness.need
 local Records = PZHarness.Records
-
-local function bankAt(args)
-    local record, bank = Records.at({ kind = "bank", x = args.x, y = args.y, z = args.z })
-    return need(record, "the bank's record on the server"), need(bank, "the bank's tile on the server")
-end
+local bankAt = Helpers.bankAt
 
 local function hoursNow()
     return getGameTime():getWorldAgeHours()

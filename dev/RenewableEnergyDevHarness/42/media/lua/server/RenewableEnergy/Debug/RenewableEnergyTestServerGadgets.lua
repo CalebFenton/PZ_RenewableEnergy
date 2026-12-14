@@ -221,8 +221,7 @@ end
 -- The clock test's fixtures that `args` names: the bank's record, the car, the trailer, the solar
 -- battery charger and the garden light (Kinds.find).
 local function clockFixtures(args)
-    local bank = args.bank
-    return PZHarness.Records.at({ kind = "bank", x = bank.x, y = bank.y, z = bank.z }), PZHarness.vehicleAt(args.car),
+    return Helpers.bankRecord(args.bank), PZHarness.vehicleAt(args.car),
         PZHarness.vehicleAt(args.trailer),
         Kinds.find(args.charger), Kinds.find(args.light)
 end

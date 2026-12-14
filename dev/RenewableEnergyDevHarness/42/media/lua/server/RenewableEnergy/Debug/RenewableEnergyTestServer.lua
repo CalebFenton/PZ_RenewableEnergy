@@ -9,6 +9,7 @@ local GeneratorReach = require "cf_commonlib/GeneratorReach"
 local Items = require "cf_commonlib/Items"
 local Squares = require "cf_commonlib/Squares"
 local Kinds = require "RenewableEnergy/Debug/RenewableEnergyTestKinds"
+local Helpers = require "RenewableEnergy/Debug/RenewableEnergyTestHelpers"
 local ModFixtures = require "RenewableEnergy/Debug/RenewableEnergyFixtures"
 local BankJobs = require "RenewableEnergy/PowerBank/BankJobs"
 local BankSystem = require "RenewableEnergy/PowerBank/BankSystem"
@@ -33,15 +34,7 @@ local WindSource = require "RenewableEnergy/PowerBank/WindSource"
 
 local handler, need = PZHarness.serverHandler, PZHarness.need
 local Fixtures, Records = PZHarness.Fixtures, PZHarness.Records
-
-local function bankRecord(args)
-    return Records.at({ kind = "bank", x = args.x, y = args.y, z = args.z })
-end
-
-local function bankAt(args)
-    local record, bank = bankRecord(args)
-    return record, need(bank, "the bank's tile on the server")
-end
+local bankRecord, bankAt = Helpers.bankRecord, Helpers.bankAt
 
 local function stateOf(record)
     return Records.read("bank", record, record:getIsoObject())
@@ -396,16 +389,11 @@ end
 -- A factory module at `args.condition` in a crate on the square at x, y, z, sent to the clients
 -- with it: an input a craft takes from beside the player's inventory.
 handler("moduleInCrate", function(_, args, defer)
-    local square = PZHarness.squareAt(args)
-    local crate = IsoObject.new(square, "carpentry_01_16", "RenewableEnergyTest")
-    crate:setContainer(ItemContainer.new("crate", square, crate))
-    local module = crate:getContainer():AddItem(Specs.factoryModule)
-    Wear.setCondition(module, args.condition)
-    square:AddTileObject(crate)
-    if isServer() then
-        crate:transmitCompleteItemToClients()
-    end
-    defer(function() Fixtures.removePlaced(crate) end)
+    local module
+    Helpers.containerInWorld(PZHarness.squareAt(args), "crate", defer, function(container)
+        module = container:AddItem(Specs.factoryModule)
+        Wear.setCondition(module, args.condition)
+    end)
     return { id = module:getID() }
 end)
 

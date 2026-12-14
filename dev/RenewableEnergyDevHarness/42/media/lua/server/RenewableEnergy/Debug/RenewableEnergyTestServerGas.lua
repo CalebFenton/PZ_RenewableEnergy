@@ -8,6 +8,7 @@ require "PZHarness/ServerRecords"
 require "PZHarness/Fixtures"
 local Squares = require "cf_commonlib/Squares"
 local Kinds = require "RenewableEnergy/Debug/RenewableEnergyTestKinds"
+local Helpers = require "RenewableEnergy/Debug/RenewableEnergyTestHelpers"
 local FireAsh = require "RenewableEnergy/WoodGas/FireAsh"
 local GasKit = require "RenewableEnergy/GasLine/GasKit"
 local GasLines = require "RenewableEnergy/GasLine/GasLines"
@@ -61,8 +62,7 @@ end)
 -- (T.job's `reads`) bracket the job with it in the same call, so no tick or explicit billing can
 -- repair a missing job-boundary settlement between them.
 handler("bankSettlement", function(_, args)
-    local record, bank = Records.at({ kind = "bank", x = args.x, y = args.y, z = args.z })
-    PZHarness.need(bank, "the bank's tile on the server")
+    local record, bank = Helpers.bankAt(args)
     local state = Records.read("bank", record, bank)
     state.generators = {}
     for i, at in ipairs(args.generators or {}) do

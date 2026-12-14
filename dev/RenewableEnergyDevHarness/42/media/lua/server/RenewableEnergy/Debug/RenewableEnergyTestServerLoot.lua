@@ -13,6 +13,7 @@ local Battery = require "RenewableEnergy/PowerBank/Battery"
 local Distributions = require "RenewableEnergy/Items/Distributions"
 local Finds = require "RenewableEnergy/Items/Finds"
 local ModFixtures = require "RenewableEnergy/Debug/RenewableEnergyFixtures"
+local Helpers = require "RenewableEnergy/Debug/RenewableEnergyTestHelpers"
 local PowerBank = require "RenewableEnergy/PowerBank/PowerBank"
 local Recipes = require "RenewableEnergy/Recipes"
 local Specs = require "RenewableEnergy/Specs"
@@ -252,19 +253,6 @@ check("lootOptions", function(expect, expectNear, expectEqual, _, args, defer)
     restoreOptions()
 end)
 
--- A container of type `containerType` on a crate tile on the square, in the world, so that the game
--- can send its items' charges to the clients that see it. Removed when the test ends.
-local function containerInWorld(square, containerType, defer)
-    local crate = IsoObject.new(square, "carpentry_01_16", "RenewableEnergyTest")
-    crate:setContainer(ItemContainer.new(containerType, square, crate))
-    square:AddTileObject(crate)
-    if isServer() then
-        crate:transmitCompleteItemToClients()
-    end
-    defer(function() removePlaced(crate) end)
-    return crate:getContainer()
-end
-
 -- The two ways the game hands a container's loot to the mod, each fired here with what the game
 -- passes. A room's or corpse's fill fires OnFillContainer for the container once its loot is rolled
 -- (ItemPickerJava.fillContainer). Safehouse and stash house fills (fillContainerType) fire nothing
@@ -306,7 +294,7 @@ check("lootFindsReadied", function(expect, expectNear, expectEqual, _, args, def
     PZHarness.Rolls.force(defer, ROLL)
     for _, handover in ipairs(HANDOVERS) do
         local after = " after " .. handover.what
-        local shelf = containerInWorld(square, "metal_shelves", defer)
+        local shelf = Helpers.containerInWorld(square, "metal_shelves", defer)
         shelf:setExplored(true)
         local bag = shelf:AddItem("Base.Bag_DuffelBag"):getInventory()
         local batteries = { bag:AddItem("RenewableEnergy.DeepCycleBattery"), shelf:AddItem("RenewableEnergy.L16Battery") }
@@ -317,10 +305,10 @@ check("lootFindsReadied", function(expect, expectNear, expectEqual, _, args, def
         Battery.setCharge(emptied, 0)
         local crafted = shelf:AddItem(Specs.controller)
         Recipes.makeChargeController({ getFirstCreatedItem = function() return crafted end })
-        local bank = containerInWorld(square, Distributions.OWN_CONTAINER_TYPES[1], defer)
+        local bank = Helpers.containerInWorld(square, Distributions.OWN_CONTAINER_TYPES[1], defer)
         bank:setExplored(true)
         local installed = bank:AddItem("RenewableEnergy.PlugInInverter")
-        local unexplored = handover.seesRoom and containerInWorld(square, "crate", defer):AddItem("RenewableEnergy.DeepCycleBattery")
+        local unexplored = handover.seesRoom and Helpers.containerInWorld(square, "crate", defer):AddItem("RenewableEnergy.DeepCycleBattery")
         handover.handOver(square, { shelf, bank })
         for _, battery in ipairs(batteries) do
             expect(Battery.hasCharge(battery), "a found " .. battery:getFullType() .. " has no charge of its own" .. after)

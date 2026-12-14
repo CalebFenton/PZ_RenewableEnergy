@@ -1,6 +1,6 @@
 -- What the authority's world test handlers (RenewableEnergyTestServer*.lua, through
 -- PZHarness.Test.server) share beyond the harness's server helpers and RenewableEnergyTestKinds:
--- the containers they empty and the buildings the world's rolls fill. Single player runs the
+-- the banks and containers they reach and the buildings the world's rolls fill. Single player runs the
 -- handlers in the same Lua state, so the tests use them in both modes. Every answer is plain
 -- values, which cross the network.
 --
@@ -9,12 +9,41 @@
 
 require "PZHarness/ServerHandlers"
 require "PZHarness/Fixtures"
+require "PZHarness/ServerRecords"
 local Items = require "cf_commonlib/Items"
 local Kinds = require "RenewableEnergy/Debug/RenewableEnergyTestKinds"
 local BuildingWatch = require "RenewableEnergy/World/BuildingWatch"
 
 local Helpers = {}
 local Fixtures = PZHarness.Fixtures
+
+--- The bank record at `at` ({ x, y, z }) and its tile, nil while its chunk is unloaded here.
+function Helpers.bankRecord(at)
+    return PZHarness.Records.at({ kind = "bank", x = at.x, y = at.y, z = at.z })
+end
+
+--- The bank record at `at` and its tile, ending the handler as missing either.
+function Helpers.bankAt(at)
+    local record, bank = Helpers.bankRecord(at)
+    return PZHarness.need(record, "the bank's record on the server"), PZHarness.need(bank, "the bank's tile on the server")
+end
+
+--- A container of type `containerType` on a crate tile on `square`, in the world, so that the game
+--- sends its items to the clients that see it; `fill(container)`, if given, stocks it before it
+--- goes. Removed when the test ends.
+function Helpers.containerInWorld(square, containerType, defer, fill)
+    local crate = IsoObject.new(square, "carpentry_01_16", "RenewableEnergyTest")
+    crate:setContainer(ItemContainer.new(containerType, square, crate))
+    if fill then
+        fill(crate:getContainer())
+    end
+    square:AddTileObject(crate)
+    if isServer() then
+        crate:transmitCompleteItemToClients()
+    end
+    defer(function() Fixtures.removePlaced(crate) end)
+    return crate:getContainer()
+end
 
 --- Takes `count` (default all) items of `fullType` (default any type) out of `container` and
 --- tells the clients.
