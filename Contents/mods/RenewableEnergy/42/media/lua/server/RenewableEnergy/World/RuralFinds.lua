@@ -30,7 +30,7 @@ local RuralFinds = {}
 -- Global ModData: by building key, the finds each rolled building got ({ [kind] = true }).
 RuralFinds.MOD_DATA = "RenewableEnergyRuralFinds"
 -- The Solar Sites percentage at which each find's odds are 1 in `odds`.
-local SITES_DEFAULT = 75
+RuralFinds.SITES_DEFAULT = 75
 -- Chance a find's building also holds the reading that built it: the hunting shack's gasifier the
 -- FEMA plans, the livestock building's digester Homestead Power #3.
 local READING_CHANCE = 0.5
@@ -226,7 +226,7 @@ end
 
 --- The chance a qualifying building has the find `kind`, with the Solar Sites option.
 function RuralFinds.chanceFor(kind)
-    return SandboxVars.RenewableEnergy.SolarSites / SITES_DEFAULT / RuralFinds.FINDS[kind].odds
+    return SandboxVars.RenewableEnergy.SolarSites / RuralFinds.SITES_DEFAULT / RuralFinds.FINDS[kind].odds
 end
 
 --- The finds the building qualifies for, by its rooms.

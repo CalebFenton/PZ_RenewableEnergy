@@ -113,12 +113,9 @@ handler("ruralFindsRoll", function(player, args, defer)
     return { found = found, kept = Helpers.buildingRoll(RuralFinds.MOD_DATA, def), again = Kinds.count(again) }
 end)
 
--- The Solar Sites value at which a find's chance is 1 in its `odds` (the option's default).
-local SITES_AT_ODDS = 75
-
 -- For each of `args.trials` ({ kind, option, roll }), the building near the character, its roll
 -- forgotten, rolled for the one find `kind` with Solar Sites at `option` and every roll at `roll`:
--- a number, or "under" or "at" option / SITES_AT_ODDS / the find's odds, worked out here rather
+-- a number, or "under" or "at" option / RuralFinds.SITES_DEFAULT / the find's odds, worked out here rather
 -- than by the mod's chanceFor. Answers how many finds each trial placed, each taken away before
 -- the next.
 handler("ruralFindsEdges", function(player, args, defer)
@@ -128,7 +125,7 @@ handler("ruralFindsEdges", function(player, args, defer)
     for i, trial in ipairs(args.trials) do
         forgetRoll(def, defer)
         SandboxVars.RenewableEnergy.SolarSites = trial.option
-        local edge = trial.option / SITES_AT_ODDS / RuralFinds.FINDS[trial.kind].odds
+        local edge = trial.option / RuralFinds.SITES_DEFAULT / RuralFinds.FINDS[trial.kind].odds
         local found = PZHarness.Rolls.with(defer, PZHarness.Rolls.trialRoll(trial.roll, edge), RuralFinds.roll, def, { trial.kind })
         placed[i] = Kinds.count(found)
         for _, object in pairs(found) do
