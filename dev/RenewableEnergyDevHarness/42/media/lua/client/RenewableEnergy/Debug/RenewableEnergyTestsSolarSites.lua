@@ -121,7 +121,7 @@ local VISITED_SITES = {
 }
 
 -- Whether this client has its copies of what the armed spots `spots` put down, as far as a
--- client sees them: the mounts, banks and crates, a wind charger and its bank, a gas source and
+-- client sees them: the mounts and banks, a wind charger and its bank, a gas source and
 -- its kitted generator. A pamphlet lies in a container whose contents a client gets on opening it,
 -- and garden lights are a promise.
 local function siteCopiesArrived(spots)
@@ -135,13 +135,9 @@ local function siteCopiesArrived(spots)
     local function isSource(object)
         return Digester.isDigester(object) or Gasifier.isGasifier(object)
     end
-    local function isCrate(object)
-        return Sprites.nameOf(object) == Sprites.crate
-    end
     local seen = {
         panel = function(spot) return on(spot.x, spot.y, spot.z, isMount) end,
         bank = function(spot) return on(spot.x, spot.y, spot.z, PowerBank.isBank) end,
-        crate = function(spot) return on(spot.x, spot.y, spot.z, isCrate) end,
         windCharger = function(spot)
             return on(spot.x, spot.y, spot.z, Wind.isCharger) and on(spot.toX, spot.toY, spot.toZ, PowerBank.isBank)
         end,

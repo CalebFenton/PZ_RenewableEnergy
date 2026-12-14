@@ -67,24 +67,6 @@ local function forgetSpot(x, y, z)
     end
 end
 
--- Every square a spot of the site may stand on, each { x, y, z }.
-local function spotSquares(site)
-    local squares = {}
-    for _, panel in ipairs(site.panels or {}) do
-        table.insert(squares, { panel[1], panel[2], panel[3] })
-    end
-    for _, field in ipairs({ "bank", "crate", "arrowBoard", "windCharger", "digester", "gasifier" }) do
-        local spot = site[field]
-        if spot then
-            table.insert(squares, { spot[1], spot[2], spot[3] })
-        end
-    end
-    if site.house then
-        table.insert(squares, { site.house[1], site.house[2], 0 })
-    end
-    return squares
-end
-
 -- The buildings by x, y that could have the find `kind` (RuralFinds.buildingsBy), added to `found`
 -- by key.
 local function buildingsOfFind(kind, x, y, found)
@@ -94,17 +76,19 @@ local function buildingsOfFind(kind, x, y, found)
     return found
 end
 
--- The find kind of a homestead site, its square, and the buildings whose own rural find roll
--- could give the farm another: those by the find and, for a wind charger, by its bank. Nil for
--- another site.
+-- The find a homestead site's spot stands for, its square, and the buildings whose own rural find
+-- roll could give the farm another: those by each find the spot claims (SolarSites.spotsOf). Nil
+-- for another site.
 local function findOf(site)
-    local kind = SolarSites.KINDS[site.kind]
-    if kind.wind then
-        local at, bank = site.windCharger, site.bank
-        return "wind", at, buildingsOfFind("wind", bank[1], bank[2], buildingsOfFind("wind", at[1], at[2], {}))
-    elseif kind.gas then
-        local at = site[kind.gas]
-        return kind.gas, at, buildingsOfFind(kind.gas, at[1], at[2], {})
+    local _, spots = SolarSites.spotsOf(site)
+    for _, spot in ipairs(spots) do
+        if spot.claims then
+            local found = {}
+            for _, claim in ipairs(spot.claims) do
+                buildingsOfFind(claim[1], claim[2], claim[3], found)
+            end
+            return spot.claims[1][1], { spot.x, spot.y, spot.z }, found
+        end
     end
     return nil
 end
@@ -114,28 +98,31 @@ end
 -- wrote into the rural find rolls of the buildings by its find. Answers the armed spots as plain
 -- values: each spot's fields with its x, y, z.
 local function armSite(site, defer)
-    local squares = spotSquares(site)
-    for _, at in ipairs(squares) do
-        forgetSpot(at[1], at[2], at[3])
+    local every, others = SolarSites.spotsOf(site)
+    for _, spot in ipairs(others) do
+        table.insert(every, spot)
+    end
+    for _, spot in ipairs(every) do
+        forgetSpot(spot.x, spot.y, spot.z)
     end
     local _, _, defs = findOf(site)
     for _, def in pairs(defs or {}) do
         Helpers.keepBuildingRoll(RuralFinds.MOD_DATA, def, defer)
     end
     SolarSites.addSite(site)
-    local spots = {}
-    for _, at in ipairs(squares) do
-        local fields = spotAt(at[1], at[2], at[3])
+    local armed = {}
+    for _, spot in ipairs(every) do
+        local fields = spotAt(spot.x, spot.y, spot.z)
         if fields then
-            local spot = { x = at[1], y = at[2], z = at[3] }
-            for _, key in ipairs({ "what", "siteKind", "mount", "facing", "stock", "source", "toX", "toY", "toZ" }) do
-                spot[key] = fields[key]
+            local plain = { x = spot.x, y = spot.y, z = spot.z }
+            for key in pairs(spot.fields) do
+                plain[key] = fields[key]
             end
-            table.insert(spots, spot)
-            defer(function() forgetSpot(at[1], at[2], at[3]) end)
+            table.insert(armed, plain)
+            defer(function() forgetSpot(spot.x, spot.y, spot.z) end)
         end
     end
-    return spots
+    return armed
 end
 
 -- Whether the object is one a site places: a tile of the mod's, a bank or a generator.
@@ -228,9 +215,6 @@ local SPOT_CHECKS = {
         local bank = PowerBank.findOn(square)
         local stock = WorldSpawns.BANK_STOCK[spot.stock]
         expect(bank ~= nil and Sprites.kindOfObject(bank) == stock.sprite, "no " .. spot.stock .. " bank on the bank spot")
-    end,
-    crate = function(expect, _, square)
-        expect(objectWithSprite(square, Sprites.crate) ~= nil, "no crate on the crate spot")
     end,
     -- The wind charger braked with its blades broken, wired to a plugged-in rack of tired batteries.
     windCharger = function(expect, _, at, spot, far)

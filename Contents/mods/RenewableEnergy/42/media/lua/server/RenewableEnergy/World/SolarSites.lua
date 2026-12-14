@@ -265,52 +265,72 @@ end
 
 -- Rolling
 
-local function addSpot(x, y, z, fields)
-    if system:getObjectAt(x, y, z) then
-        return
-    end
-    local modData = system:newObject(x, y, z):getModData()
-    for key, value in pairs(fields) do
-        modData[key] = value
-    end
-end
-
---- Keeps the spots a site uses as global objects, to be placed when their chunks load. A find
---- counts as the find of the buildings it stands by, and a wind charger also of the building its
---- bank stands in, from now on (RuralFinds.claim), since their own roll can come before the spot
---- is placed.
-function SolarSites.addSite(site)
+--- The spots `site` may keep, each { x, y, z, fields, claims }: `fields` its global object's
+--- modData, `claims` the finds { kind, x, y } it stands for (RuralFinds.claim), if any. Answers the
+--- panel spots, of which the site keeps some (addSite), and then the others, in the order it keeps
+--- them.
+function SolarSites.spotsOf(site)
     local kind = SolarSites.KINDS[site.kind]
-    if kind.panels then
-        local count = Chance.between(kind.panels.min, kind.panels.max)
-        for _, panel in ipairs(Chance.pickSome(site.panels, count)) do
-            addSpot(panel[1], panel[2], panel[3], { what = "panel", siteKind = site.kind, mount = panel[4], facing = panel[5] })
-        end
+    local panels, spots = {}, {}
+    local function add(list, at, z, fields, claims)
+        table.insert(list, { x = at[1], y = at[2], z = z, fields = fields, claims = claims })
+    end
+    for _, panel in ipairs(kind.panels and site.panels or {}) do
+        add(panels, panel, panel[3], { what = "panel", siteKind = site.kind, mount = panel[4], facing = panel[5] })
     end
     if kind.bank then
-        addSpot(site.bank[1], site.bank[2], site.bank[3], { what = "bank", stock = kind.bank })
+        add(spots, site.bank, site.bank[3], { what = "bank", stock = kind.bank })
     end
     if kind.gardenLights then
-        addSpot(site.house[1], site.house[2], 0, { what = "gardenLights" })
+        add(spots, site.house, 0, { what = "gardenLights" })
     end
     if kind.arrowBoard then
-        local spot = site.arrowBoard
-        addSpot(spot[1], spot[2], spot[3], { what = "arrowBoard", facing = spot[4] })
+        local at = site.arrowBoard
+        add(spots, at, at[3], { what = "arrowBoard", facing = at[4] })
     end
     if kind.wind then
         local at, bank = site.windCharger, site.bank
-        addSpot(at[1], at[2], at[3], { what = "windCharger", stock = kind.wind, toX = bank[1], toY = bank[2], toZ = bank[3] })
-        RuralFinds.claim("wind", at[1], at[2])
-        RuralFinds.claim("wind", bank[1], bank[2])
+        add(spots, at, at[3], { what = "windCharger", stock = kind.wind, toX = bank[1], toY = bank[2], toZ = bank[3] },
+            { { "wind", at[1], at[2] }, { "wind", bank[1], bank[2] } })
     end
     if kind.gas then
         local at, generator = site[kind.gas], site.generator
-        addSpot(at[1], at[2], at[3],
-            { what = "gasLine", source = kind.gas, toX = generator[1], toY = generator[2], toZ = generator[3] })
-        RuralFinds.claim(kind.gas, at[1], at[2])
+        add(spots, at, at[3], { what = "gasLine", source = kind.gas, toX = generator[1], toY = generator[2], toZ = generator[3] },
+            { { kind.gas, at[1], at[2] } })
     end
     if kind.pamphlet then
-        addSpot(site.house[1], site.house[2], 0, { what = "pamphlet" })
+        add(spots, site.house, 0, { what = "pamphlet" })
+    end
+    return panels, spots
+end
+
+-- Keeps the spot as a global object, unless one waits on its square already, and counts its finds
+-- as the finds of the buildings they stand by from now on, since their own roll can come before
+-- the spot is placed.
+local function addSpot(spot)
+    if not system:getObjectAt(spot.x, spot.y, spot.z) then
+        local modData = system:newObject(spot.x, spot.y, spot.z):getModData()
+        for key, value in pairs(spot.fields) do
+            modData[key] = value
+        end
+    end
+    for _, claim in ipairs(spot.claims or {}) do
+        RuralFinds.claim(claim[1], claim[2], claim[3])
+    end
+end
+
+--- Keeps the spots a site uses (spotsOf), to be placed when their chunks load: as many of its panel
+--- spots as its kind rolls, and every other.
+function SolarSites.addSite(site)
+    local panels, spots = SolarSites.spotsOf(site)
+    local range = SolarSites.KINDS[site.kind].panels
+    if range then
+        for _, spot in ipairs(Chance.pickSome(panels, Chance.between(range.min, range.max))) do
+            addSpot(spot)
+        end
+    end
+    for _, spot in ipairs(spots) do
+        addSpot(spot)
     end
 end
 
