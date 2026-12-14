@@ -56,22 +56,31 @@ local function showTooltip(self, item)
 end
 
 -- A battery's tooltip strip shows what it holds now that wear took its share: a worn battery holds
--- less than its rating, which decides which battery goes into a bank. The inventory tooltip also
--- shows a fluid container, as the Transfer Fluids window's bar does (ISFluidBar): the strip draws
--- nothing for it, without the item methods it lacks.
-local WORN, CHARGE = 0.5, 0.5
+-- less than its rating, which decides which battery goes into a bank. Its repair limits, and a
+-- module's seal limit, are that item's own, lower for each repair it had. The inventory tooltip
+-- also shows a fluid container, as the Transfer Fluids window's bar does (ISFluidBar): the strip
+-- draws nothing for it, without the item methods it lacks.
+local WORN, CHARGE, REPAIRED = 0.5, 0.5, 1
 test("renewable_energy_items_tooltip_strip", {
     run = function(self)
         local battery = instanceItem(T.CAR_BATTERY)
         battery:setCondition(Items.conditionMaxOf(T.CAR_BATTERY) * WORN)
         battery:setCurrentUsesFloat(CHARGE)
+        battery:setHaveBeenRepaired(REPAIRED)
         self.charge = battery:getCurrentUsesFloat()
-        local batteryTip, fluidTip
-        batteryTip, self.battery = showTooltip(self, battery)
-        fluidTip, self.fluid = showTooltip(self, instanceItem("Base.WaterBottle"):getFluidContainer())
+        local module = instanceItem(T.FACTORY_MODULE)
+        module:setHaveBeenRepaired(REPAIRED)
+        local tips = {}
+        tips[1], self.battery = showTooltip(self, battery)
+        tips[2], self.module = showTooltip(self, module)
+        tips[3], self.fluid = showTooltip(self, instanceItem("Base.WaterBottle"):getFluidContainer())
         -- Vanilla's render sizes a tooltip, and the mod's strip is drawn in the same call.
-        T.waitFor(self, function() return batteryTip:getHeight() > 0 and fluidTip:getHeight() > 0 end,
-            "both tooltips drawn")
+        T.waitFor(self, function()
+            for _, tip in ipairs(tips) do
+                if tip:getHeight() <= 0 then return false end
+            end
+            return true
+        end, "every tooltip drawn")
     end,
     validate = function(self)
         -- 600 Wh × 0.5 of its condition = 300 Wh, holding 0.5 of that.
@@ -81,6 +90,17 @@ test("renewable_energy_items_tooltip_strip", {
             Format.wattHours(capacityWh))
         expectEqual("the worn battery's stored energy", values[getText("IGUI_RenewableEnergy_Stored") .. ":"],
             Format.wattHours(capacityWh * self.charge))
+        -- Repairs top out at 85 of a battery's 100 and a seal at 80 of a module's, 10 lower for each
+        -- earlier repair or seal; servicing stops 20 short of the repair limit.
+        local function limit(item, labelKey)
+            return self[item].values[getText(labelKey) .. ":"]
+        end
+        expectEqual("the once-repaired battery's repair limit", limit("battery", "IGUI_RenewableEnergy_RepairLimit"),
+            Format.percent(0.75))
+        expectEqual("the once-repaired battery's service limit", limit("battery", "IGUI_RenewableEnergy_ServiceLimit"),
+            Format.percent(0.55))
+        expectEqual("the once-sealed module's seal limit", limit("module", "IGUI_RenewableEnergy_SealLimit"),
+            Format.percent(0.70))
         expectEqual("texts the fluid container's tooltip strip draws", self.fluid.count, 0)
     end,
 })

@@ -182,7 +182,7 @@ module RenewableEnergy
         Icon = RenewableEnergy_BatteryRackWood,
         WorldStaticModel = RenewableEnergy.BatteryRackWood_Ground,
         WorldObjectSprite = renewable_energy_01_348,
-        Tooltip = Tooltip_RenewableEnergy_BatteryRackWood,
+        Tooltip = Tooltip_RenewableEnergy_BatteryRack,
         Tags = base:ignorezombiedensity,
     }
 
@@ -194,7 +194,7 @@ module RenewableEnergy
         Icon = RenewableEnergy_BatteryRackMetal,
         WorldStaticModel = RenewableEnergy.BatteryRackMetal_Ground,
         WorldObjectSprite = renewable_energy_01_352,
-        Tooltip = Tooltip_RenewableEnergy_BatteryRackMetal,
+        Tooltip = Tooltip_RenewableEnergy_BatteryRack,
         Tags = base:hasmetal;base:ignorezombiedensity,
     }
 
@@ -206,7 +206,7 @@ module RenewableEnergy
         Icon = RenewableEnergy_BatteryBankWood,
         WorldStaticModel = RenewableEnergy.BatteryBankWood_Ground,
         WorldObjectSprite = renewable_energy_01_356,
-        Tooltip = Tooltip_RenewableEnergy_BatteryBankWood,
+        Tooltip = Tooltip_RenewableEnergy_BatteryBank,
         Tags = base:ignorezombiedensity,
     }
 
@@ -218,7 +218,7 @@ module RenewableEnergy
         Icon = RenewableEnergy_BatteryBankMetal,
         WorldStaticModel = RenewableEnergy.BatteryBankMetal_Ground,
         WorldObjectSprite = renewable_energy_01_360,
-        Tooltip = Tooltip_RenewableEnergy_BatteryBankMetal,
+        Tooltip = Tooltip_RenewableEnergy_BatteryBank,
         Tags = base:hasmetal;base:ignorezombiedensity,
     }
 

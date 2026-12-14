@@ -156,7 +156,7 @@ end
 -- neither of whose tiles is wired, Connect to each bank in reach, which wires its motor.
 local function addTreadmillJobs(playerNum, menu, treadmill, wired)
     local run = menu:addOption(getText("ContextMenu_RenewableEnergy_RunOnTreadmill"), playerNum, queueRun, treadmill)
-    Needs.describe(run, "Tooltip_RenewableEnergy_RunOnTreadmill")
+    Needs.describe(run, "Tooltip_RenewableEnergy_RunOnTreadmill", Format.duration(Treadmill.SPEC.runMinutes / 60))
     Needs.refuse(run, Treadmill.runRefusal(treadmill))
     if not wired and not addConnectOptions(playerNum, menu, treadmill, "treadmill", Treadmill, Treadmill.CONNECT) then
         Needs.refuse(menu:addOption(getText("ContextMenu_RenewableEnergy_ConnectToBank")), "Tooltip_RenewableEnergy_NoBankInReach")

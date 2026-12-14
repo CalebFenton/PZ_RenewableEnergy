@@ -35,22 +35,22 @@ function ModuleRepair.reglazable(fullType, condition)
     return Specs.modules[fullType] ~= nil and condition < Items.conditionMaxOf(fullType)
 end
 
--- The most a seal can bring a module of `fullType`, sealed `repaired` times, to; nil for a type
--- that is no module.
-local function sealCap(fullType, repaired)
+--- The most a seal can bring a module of `fullType`, sealed `repaired` times, to; nil for a type
+--- that is no module.
+function ModuleRepair.sealCap(fullType, repaired)
     return Specs.modules[fullType] and Wear.repairLimit(ModuleRepair.SEAL_CAP, repaired)
 end
 
 --- Whether a seal can help a module of `fullType` at `condition`, sealed `repaired` times: its
 --- glass shows cracks and it is below what the seal brings it to.
 function ModuleRepair.sealable(fullType, condition, repaired)
-    local cap = sealCap(fullType, repaired)
+    local cap = ModuleRepair.sealCap(fullType, repaired)
     return cap ~= nil and condition < cap and ModuleRepair.crackLookOf(fullType, condition) ~= nil
 end
 
 --- The condition and repair count a seal leaves a sealable module (ModuleRepair.sealable) with.
 function ModuleRepair.sealed(fullType, condition, repaired)
-    return math.min(sealCap(fullType, repaired), condition + ModuleRepair.SEAL_ADDS), (repaired or 0) + 1
+    return math.min(ModuleRepair.sealCap(fullType, repaired), condition + ModuleRepair.SEAL_ADDS), (repaired or 0) + 1
 end
 
 --- Why a seal can't help a module of `fullType` at `condition`, sealed `repaired` times, or nil
